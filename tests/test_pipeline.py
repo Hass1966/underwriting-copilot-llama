@@ -121,3 +121,53 @@ def test_demo_flags_invented_citations():
 
     out = score_answer("No MFA means decline [CY-2.1] [CY-9.9]", {"CY-2.1"}, ["CY-2.1"])
     assert "invented clause IDs: CY-9.9" in out
+
+
+# ---------------------------------------------------------------- LangGraph
+def test_graph_matches_plain_agent(data_dir, retriever):
+    from uwcopilot.graph_agent import triage_graph
+
+    for line in (data_dir / "test_gold.jsonl").read_text().splitlines()[:5]:
+        row = json.loads(line)
+        llm = oracle({row["email"].strip(): row["gold"]})
+        a, b = triage(row["email"], llm, retriever), triage_graph(row["email"], llm, retriever)
+        assert (a.decision, a.retrieved, a.note) == (b.decision, b.retrieved, b.note) == (row["decision"], a.retrieved, a.note)
+
+
+def test_graph_repair_loop_then_success(retriever):
+    from uwcopilot.graph_agent import triage_graph
+
+    good = generate(1, seed=5)[0]
+    outputs = iter(["garbage", json.dumps(good.submission.to_target_dict())])
+    out = triage_graph(good.email, MockBackend(lambda m: next(outputs)), retriever)
+    nodes = [t["node"] for t in out.trace]
+    assert out.status == "OK" and nodes[:3] == ["extract", "repair", "extract"]
+
+
+def test_graph_hands_off_to_human(retriever):
+    from uwcopilot.graph_agent import triage_graph
+
+    out = triage_graph("not an email", MockBackend(lambda m: "no idea"), retriever)
+    assert out.status == "NEEDS_HUMAN" and out.trace[-2]["node"] == "human"
+
+
+# ---------------------------------------------------------------- MCP
+def test_mcp_tools_and_resources(data_dir, retriever):
+    import asyncio
+
+    from uwcopilot import mcp_server
+
+    row = json.loads((data_dir / "test_gold.jsonl").read_text().splitlines()[0])
+    llm = oracle({row["email"].strip(): row["gold"]})
+    mcp_server._STATE.update(extractor=llm, writer=None, retriever=retriever)
+    try:
+        tools = {t.name for t in asyncio.run(mcp_server.mcp.list_tools())}
+        assert {"extract_submission", "triage_submission", "ask_guidelines", "check_rules"} <= tools
+        out = mcp_server.triage_submission(row["email"])
+        assert out["decision"] == row["decision"]
+        rules = mcp_server.check_rules(json.dumps(row["gold"]))
+        assert rules["decision"] == row["decision"]
+        assert "CY-2.1" in mcp_server.guideline_index()
+        assert mcp_server.guideline_clause("CY-2.1").startswith("[CY-2.1]")
+    finally:
+        mcp_server._STATE.clear()

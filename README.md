@@ -51,6 +51,15 @@ Fill these in from `eval/results/` after running the steps below.
 | MRR@5 | 0.795 | |
 | triggered clause recall (agent) | 1.0 | |
 
+## Agent frameworks and MCP
+
+* `agent.py` is plain Python; `graph_agent.py` is the same agent as a **LangGraph** state
+  machine with a self-repair loop and a human hand-off node. A test proves they agree.
+* `mcp_server.py` exposes extraction, triage, guideline Q&A and the rules engine as
+  **MCP** tools and resources, usable from Claude Desktop, Claude Code or any MCP client.
+
+See [docs/langgraph-and-mcp.md](docs/langgraph-and-mcp.md).
+
 ## Live demo
 
 `make demo` opens a three column comparison at http://127.0.0.1:7860:
@@ -69,7 +78,7 @@ gold label, and invented citation detection.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 make setup                 # pip install -e ".[mac,dev]"
-make test                  # 14 tests, no model needed
+make test                  # 18 tests, no model needed
 make data                  # 800 train / 100 valid / 100 test, seeded
 make baseline LIMIT=30     # zero-shot base model (quick check)
 make smoke                 # 30 iterations: confirms memory + data format
@@ -79,7 +88,8 @@ make baseline              # full baseline for a fair comparison
 make compare               # markdown table: base vs lora
 make retrieval             # dense retrieval metrics
 make answers LIMIT=10      # grounded Q&A citation accuracy
-uwc triage samples/email_1.txt
+uwc triage samples/email_1.txt           # add --graph for the LangGraph version
+uwc graph                                # print the LangGraph diagram
 make demo                  # side by side comparison UI on :7860
 make serve                 # POST /triage, POST /ask on :8000
 ```
@@ -112,7 +122,9 @@ src/uwcopilot/
   extract.py     JSON parsing, validation, self-repair retry
   rules.py       deterministic decision engine mapped to clause IDs
   rag.py         clause chunking, embedders, Qdrant retriever, grounded Q&A
-  agent.py       orchestration with a step trace
+  agent.py       orchestration with a step trace (plain Python)
+  graph_agent.py the same agent in LangGraph
+  mcp_server.py  MCP tools and resources
   evaluation.py  extraction, retrieval and answer metrics
   api.py         FastAPI service
   demo.py        Gradio side by side demo

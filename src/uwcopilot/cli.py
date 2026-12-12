@@ -53,6 +53,9 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("email_file")
     t.add_argument("--embedder", default=config.EMBEDDER)
     t.add_argument("--no-writer", action="store_true", help="template note instead of LLM note")
+    t.add_argument("--graph", action="store_true", help="run the LangGraph version of the agent")
+
+    sub.add_parser("graph", help="print the LangGraph agent as a Mermaid diagram")
 
     q = sub.add_parser("ask", help="ask the guidelines a question")
     q.add_argument("question")
@@ -96,14 +99,25 @@ def main(argv: list[str] | None = None) -> None:
         print(to_markdown(results))
 
     elif args.cmd == "triage":
-        from .agent import triage
         from .llm import make_backend
 
+        if args.graph:
+            from .graph_agent import triage_graph as triage
+        else:
+            from .agent import triage
         adapter = config.ADAPTER if config.ADAPTER and Path(config.ADAPTER).exists() else None
         extractor = make_backend(config.EXTRACTOR, adapter)
         writer = None if args.no_writer else make_backend(config.WRITER)
         out = triage(Path(args.email_file).read_text(), extractor, _retriever(args.embedder), writer)
         print(json.dumps(out.to_dict(), indent=2))
+
+    elif args.cmd == "graph":
+        from .graph_agent import build_graph
+        from .llm import MockBackend
+        from .rag import HashEmbedder, Retriever, load_guidelines
+
+        g = build_graph(MockBackend(lambda m: ""), Retriever(load_guidelines(config.GUIDELINES), HashEmbedder()))
+        print(g.get_graph().draw_mermaid())
 
     elif args.cmd == "ask":
         from .llm import make_backend

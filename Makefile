@@ -3,7 +3,7 @@ PY ?= python
 BASE ?= mlx-community/Llama-3.2-3B-Instruct-4bit
 LIMIT ?=
 
-.PHONY: setup data baseline train eval-lora compare retrieval answers test serve fuse smoke
+.PHONY: setup data baseline train eval-lora compare retrieval answers test serve fuse smoke demo
 
 setup:            ## install with Mac extras
 	$(PY) -m pip install -e ".[mac,dev]"
@@ -34,6 +34,9 @@ answers:          ## grounded answers: citation accuracy
 
 test:
 	pytest -q
+
+demo:             ## side by side demo: plain vs fine-tuned vs RAG on :7860
+	GRADIO_ANALYTICS_ENABLED=False $(PY) -m uwcopilot.demo
 
 serve:
 	uvicorn uwcopilot.api:app --port 8000

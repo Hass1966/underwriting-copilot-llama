@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-mac = ["mlx-lm>=0.20", "sentence-transformers>=3.0"]
+mac = ["mlx-lm>=0.20", "sentence-transformers>=3.0", "gradio>=4.40"]
 linux = ["sentence-transformers>=3.0"]
 dev = ["pytest>=8", "httpx>=0.27"]
 

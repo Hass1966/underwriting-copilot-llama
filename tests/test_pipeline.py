@@ -114,3 +114,10 @@ def test_triage_degrades_to_human(retriever):
 def test_retrieval_eval_runs(data_dir, retriever):
     res = eval_retrieval(ROOT / "eval" / "rag_questions.jsonl", data_dir / "test_gold.jsonl", retriever)
     assert 0 <= res["recall_at_3"] <= 1
+
+
+def test_demo_flags_invented_citations():
+    from uwcopilot.demo import score_answer
+
+    out = score_answer("No MFA means decline [CY-2.1] [CY-9.9]", {"CY-2.1"}, ["CY-2.1"])
+    assert "invented clause IDs: CY-9.9" in out

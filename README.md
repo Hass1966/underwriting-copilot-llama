@@ -51,12 +51,25 @@ Fill these in from `eval/results/` after running the steps below.
 | MRR@5 | 0.795 | |
 | triggered clause recall (agent) | 1.0 | |
 
+## Live demo
+
+`make demo` opens a three column comparison at http://127.0.0.1:7860:
+
+| Tab | Plain Llama | Fine-tuned (LoRA) | Plain + RAG | Lesson |
+|---|---|---|---|---|
+| 1. Extraction | loose, often invalid JSON | valid, schema exact | context does not fix format | Fine-tuning changes **behaviour** |
+| 2. Guidelines Q&A | confident, uncited or invented clauses | still invents: it never learnt the rules | correct, cited, checked | RAG supplies **knowledge** |
+| 3. Triage | | | | Rules engine decides; LLM explains |
+
+Each answer is scored live: JSON and schema validity, fields correct against the
+gold label, and invented citation detection.
+
 ## Run it (Mac, Apple Silicon)
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 make setup                 # pip install -e ".[mac,dev]"
-make test                  # 13 tests, no model needed
+make test                  # 14 tests, no model needed
 make data                  # 800 train / 100 valid / 100 test, seeded
 make baseline LIMIT=30     # zero-shot base model (quick check)
 make smoke                 # 30 iterations: confirms memory + data format
@@ -67,6 +80,7 @@ make compare               # markdown table: base vs lora
 make retrieval             # dense retrieval metrics
 make answers LIMIT=10      # grounded Q&A citation accuracy
 uwc triage samples/email_1.txt
+make demo                  # side by side comparison UI on :7860
 make serve                 # POST /triage, POST /ask on :8000
 ```
 
@@ -101,6 +115,7 @@ src/uwcopilot/
   agent.py       orchestration with a step trace
   evaluation.py  extraction, retrieval and answer metrics
   api.py         FastAPI service
+  demo.py        Gradio side by side demo
 data/guidelines/ fictional underwriting guidelines (25 clauses)
 configs/lora.yaml
 docs/architecture.md   how this would run in production on AWS

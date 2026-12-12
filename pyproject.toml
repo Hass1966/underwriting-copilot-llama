@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uwcopilot"
+version = "0.1.0"
+description = "Underwriting copilot: fine-tuned Llama 3.2 extraction (MLX LoRA) + RAG grounded triage"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+  "pydantic>=2.6",
+  "numpy>=1.26",
+  "qdrant-client>=1.10",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+mac = ["mlx-lm>=0.20", "sentence-transformers>=3.0"]
+linux = ["sentence-transformers>=3.0"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+uwc = "uwcopilot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

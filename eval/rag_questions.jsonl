@@ -1,0 +1,25 @@
+{"question": "Can we write a cyber risk that has no MFA on its VPN?", "line": "cyber", "expected": "CY-2.1"}
+{"question": "What is my binding authority for cyber limits?", "line": "cyber", "expected": "CY-1.1"}
+{"question": "The insured had ransomware last year, what do I need?", "line": "cyber", "expected": "CY-2.2"}
+{"question": "Client runs end of life servers that are not patched", "line": "cyber", "expected": "CY-2.3"}
+{"question": "Is there a loading for a company holding millions of customer records?", "line": "cyber", "expected": "CY-2.4"}
+{"question": "Warehouse sits next to a river in a flood risk area", "line": "property", "expected": "PR-2.1"}
+{"question": "One building in the schedule is empty, can we quote?", "line": "property", "expected": "PR-2.2"}
+{"question": "Site has no sprinklers and a 12m sum insured", "line": "property", "expected": "PR-2.3"}
+{"question": "Hotel is timber framed, any extra premium?", "line": "property", "expected": "PR-2.4"}
+{"question": "Maximum property sum insured I can bind myself", "line": "property", "expected": "PR-1.1"}
+{"question": "Ships go through the Gulf of Aden, what happens?", "line": "marine_cargo", "expected": "MC-2.1"}
+{"question": "Can we cover cargo going to a sanctioned country?", "line": "marine_cargo", "expected": "MC-2.2"}
+{"question": "Laptops and phones shipment with an 8m limit", "line": "marine_cargo", "expected": "MC-2.3"}
+{"question": "Frozen food in reefer containers", "line": "marine_cargo", "expected": "MC-2.4"}
+{"question": "Cargo authority any one conveyance", "line": "marine_cargo", "expected": "MC-1.1"}
+{"question": "Engineering firm with American clients", "line": "professional_indemnity", "expected": "PI-2.1"}
+{"question": "Firm was fined by the regulator three years ago", "line": "professional_indemnity", "expected": "PI-2.2"}
+{"question": "Consultancy with 150m fee income", "line": "professional_indemnity", "expected": "PI-2.3"}
+{"question": "No ISO 9001 or contract review process", "line": "professional_indemnity", "expected": "PI-2.4"}
+{"question": "PI limit I can bind without referral", "line": "professional_indemnity", "expected": "PI-1.1"}
+{"question": "Insured had four claims in five years", "line": null, "expected": "GEN-1.2"}
+{"question": "Losses of 1.4m pounds over five years", "line": null, "expected": "GEN-1.3"}
+{"question": "What exchange rate do I use for a dollar limit?", "line": null, "expected": "GEN-1.1"}
+{"question": "Does referral mean the risk is declined?", "line": null, "expected": "GEN-1.4"}
+{"question": "What do I tell the broker when we decline?", "line": null, "expected": "GEN-1.5"}

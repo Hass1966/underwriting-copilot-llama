@@ -1,0 +1,118 @@
+# Underwriting Copilot: fine-tuned Llama + RAG on a Mac mini
+
+A small, end-to-end specialty insurance triage assistant, built to answer one
+practical question with evidence: **when should you fine-tune, when should you use
+RAG, and when should neither the LLM nor the retriever make the decision?**
+
+Everything runs locally on Apple Silicon (Metal via MLX). All data is synthetic and
+fictional: no client code, data or guidelines.
+
+## What it does
+
+```
+broker email ──► [1] Extract (Llama 3.2 3B + LoRA) ──► validated JSON (pydantic)
+                        │ fails twice?                      │
+                        └──► NEEDS_HUMAN                    ▼
+                                              [2] Rules engine (deterministic)
+                                                   ACCEPT / REFER / DECLINE
+                                                            │
+                        [3] Retrieve guideline clauses (Qdrant, clause level chunks)
+                                                            │
+                        [4] Write referral note (base Llama, grounded, cited)
+                                                            │
+                        [5] Citation check: invented IDs? triggered clauses missed?
+```
+
+| Concern | Technique | Why |
+|---|---|---|
+| Messy email to strict schema | **LoRA fine-tune** | A format and vocabulary problem. Fine-tuning teaches *behaviour*, it is cheap at 3B, and the output is exactly scoreable. |
+| Underwriting guidelines | **RAG** | Knowledge that changes. Retrieval keeps it current and citable without retraining. |
+| Accept / refer / decline | **Rules engine** | Binding decisions must be deterministic and auditable. The LLM only explains. |
+| Hallucinated citations | **Post-check** | Every cited clause must have been retrieved; misses are reported. |
+| Bad model output | **Self-repair retry, then human** | Validation errors are fed back once; never guess a decision. |
+
+## Results
+
+Fill these in from `eval/results/` after running the steps below.
+
+| metric | base 3B (zero-shot) | 3B + LoRA |
+|---|---|---|
+| JSON valid | | |
+| schema valid | | |
+| all fields exact | | |
+| risk factor F1 | | |
+| end-to-end decision accuracy | | |
+| latency mean / p95 (s) | | |
+
+| retrieval (25 questions) | lexical hash baseline | bge-small-en-v1.5 |
+|---|---|---|
+| recall@1 | 0.68 | |
+| recall@3 | 0.92 | |
+| MRR@5 | 0.795 | |
+| triggered clause recall (agent) | 1.0 | |
+
+## Run it (Mac, Apple Silicon)
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+make setup                 # pip install -e ".[mac,dev]"
+make test                  # 13 tests, no model needed
+make data                  # 800 train / 100 valid / 100 test, seeded
+make baseline LIMIT=30     # zero-shot base model (quick check)
+make smoke                 # 30 iterations: confirms memory + data format
+make train                 # full LoRA, ~30-60 min on an M2 Pro 16GB
+make eval-lora             # fine-tuned model on the test set
+make baseline              # full baseline for a fair comparison
+make compare               # markdown table: base vs lora
+make retrieval             # dense retrieval metrics
+make answers LIMIT=10      # grounded Q&A citation accuracy
+uwc triage samples/email_1.txt
+make serve                 # POST /triage, POST /ask on :8000
+```
+
+If the model download asks for access, accept the Llama 3.2 licence on Hugging Face
+and run `huggingface-cli login`.
+
+Other machines: set `UWC_EXTRACTOR=ollama:llama3.2:3b` and `UWC_WRITER=ollama:llama3.2:3b`
+to run inference on Linux via Ollama (fuse the adapter with `make fuse` to use the
+fine-tune there). Training targets MLX; the same JSONL works with Hugging Face PEFT.
+
+## Training setup and why
+
+| Choice | Value | Reason |
+|---|---|---|
+| Base model | Llama 3.2 3B Instruct, 4-bit | Fits 16GB with room for activations; 4-bit base makes it QLoRA |
+| Adapted layers | top 16 of 28, rank 8, scale 20 | Format learning needs little capacity; small adapter (a few MB) |
+| Loss | `mask_prompt: true` | Train on the JSON answer only, not the email |
+| Data | 800 examples, 3 epochs | Narrow task; more data matters less than coverage of formats |
+| Decoding | greedy (temp 0) | Reproducible evals, deterministic extraction |
+
+## Repo map
+
+```
+src/uwcopilot/
+  schema.py      pydantic contract, closed vocabularies
+  synth.py       synthetic broker emails + gold labels (seeded)
+  prompts.py     one source of truth for train and inference prompts
+  llm.py         MLX / Ollama / Mock backends
+  extract.py     JSON parsing, validation, self-repair retry
+  rules.py       deterministic decision engine mapped to clause IDs
+  rag.py         clause chunking, embedders, Qdrant retriever, grounded Q&A
+  agent.py       orchestration with a step trace
+  evaluation.py  extraction, retrieval and answer metrics
+  api.py         FastAPI service
+data/guidelines/ fictional underwriting guidelines (25 clauses)
+configs/lora.yaml
+docs/architecture.md   how this would run in production on AWS
+```
+
+## Honest limitations
+
+* Synthetic data is cleaner than real broker submissions (no attachments, no
+  spreadsheets, no scanned PDFs). Real data would need OCR and document parsing.
+* A 3B model is enough for extraction here; it is not enough for nuanced
+  underwriting judgement, which is deliberately left to rules and humans.
+* Not production hardened: no auth, rate limiting or on-call runbooks. See
+  `docs/architecture.md` for what that would look like.
+
+Built by Hassan Shuman with Claude Code as a pair programmer. Licence: MIT.

@@ -36,6 +36,8 @@ def main(argv: list[str] | None = None) -> None:
     e.add_argument("--adapter", default=None, help="LoRA adapter dir (omit for base model)")
     e.add_argument("--limit", type=int, default=None)
     e.add_argument("--retry", action="store_true", help="enable the self-repair retry")
+    e.add_argument("--fewshot", type=int, default=0, help="number of worked examples in the prompt (e.g. 3)")
+    e.add_argument("--postprocess", action="store_true", help="normalise dates and drop unknown risk factors in code")
     e.add_argument("--name", required=True, help="results file name, e.g. base or lora")
 
     r = sub.add_parser("eval-retrieval", help="retrieval recall and MRR")
@@ -73,7 +75,8 @@ def main(argv: list[str] | None = None) -> None:
         from .evaluation import eval_extraction
         from .llm import make_backend
 
-        res = eval_extraction(config.DATA / "test_gold.jsonl", make_backend(args.backend, args.adapter), args.limit, args.retry)
+        res = eval_extraction(config.DATA / "test_gold.jsonl", make_backend(args.backend, args.adapter), args.limit, args.retry,
+                              args.fewshot, args.postprocess)
         print(json.dumps({k: v for k, v in res.items() if k != "sample_failures"}, indent=2))
         _save(f"extract_{args.name}", res)
 

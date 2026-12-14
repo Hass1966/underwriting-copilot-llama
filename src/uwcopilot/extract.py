@@ -48,8 +48,37 @@ class ExtractionResult:
     data: dict | None = field(default=None)
 
 
-def extract(email: str, llm: LLM, retry: bool = True) -> ExtractionResult:
-    messages = extraction_messages(email)
+_DATE_FORMATS = ["%Y-%m-%d", "%d/%m/%Y", "%d %b %Y", "%d %B %Y", "%B %d, %Y", "%b %d, %Y", "%d-%m-%Y"]
+
+
+def normalise(data: dict) -> dict:
+    """Cheap deterministic post-processing: fix what code can fix without a model.
+
+    Dates in common formats become ISO (UK day-first), and risk factors outside the
+    vocabulary are dropped instead of failing validation.
+    """
+    import re
+    from datetime import datetime
+
+    from .schema import ALL_RISK_FACTORS
+
+    d = dict(data)
+    v = d.get("inception_date")
+    if isinstance(v, str):
+        t = re.sub(r"(\d+)(st|nd|rd|th)", r"\1", v.strip())
+        for fmt in _DATE_FORMATS:
+            try:
+                d["inception_date"] = datetime.strptime(t, fmt).date().isoformat()
+                break
+            except ValueError:
+                pass
+    if isinstance(d.get("risk_factors"), list):
+        d["risk_factors"] = [f for f in d["risk_factors"] if f in ALL_RISK_FACTORS]
+    return d
+
+
+def extract(email: str, llm: LLM, retry: bool = True, fewshot: int = 0, postprocess: bool = False) -> ExtractionResult:
+    messages = extraction_messages(email, fewshot)
     total, attempts, last_err, raw, data, json_ok = 0.0, 0, None, "", None, False
     for _ in range(2 if retry else 1):
         attempts += 1
@@ -59,6 +88,8 @@ def extract(email: str, llm: LLM, retry: bool = True) -> ExtractionResult:
         try:
             data = parse_json_object(raw)
             json_ok = True
+            if postprocess:
+                data = normalise(data)
             sub = Submission.model_validate(data)
             return ExtractionResult(sub, raw, True, None, attempts, total, data)
         except (ValueError, ValidationError) as e:

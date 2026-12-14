@@ -78,13 +78,16 @@ gold label, and invented citation detection.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 make setup                 # pip install -e ".[mac,dev]"
-make test                  # 18 tests, no model needed
+make test                  # 20 tests, no model needed
 make data                  # 800 train / 100 valid / 100 test, seeded
 make baseline LIMIT=30     # zero-shot base model (quick check)
 make smoke                 # 30 iterations: confirms memory + data format
 make train                 # full LoRA, ~30-60 min on an M2 Pro 16GB
 make eval-lora             # fine-tuned model on the test set
 make baseline              # full baseline for a fair comparison
+make postprocess           # cheapest fix: dates and vocabulary corrected in code
+make fewshot               # prompt engineering: 3 worked examples
+make ladder                # zero-shot vs post-processing vs few-shot vs LoRA
 make compare               # markdown table: base vs lora
 make retrieval             # dense retrieval metrics
 make answers LIMIT=10      # grounded Q&A citation accuracy

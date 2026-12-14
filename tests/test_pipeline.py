@@ -171,3 +171,25 @@ def test_mcp_tools_and_resources(data_dir, retriever):
         assert mcp_server.guideline_clause("CY-2.1").startswith("[CY-2.1]")
     finally:
         mcp_server._STATE.clear()
+
+
+def test_fewshot_examples_do_not_leak_test_data(data_dir):
+    from uwcopilot.prompts import extraction_messages
+
+    msgs = extraction_messages("email", fewshot=3)
+    assert [m["role"] for m in msgs] == ["system", "user", "assistant"] * 1 + ["user", "assistant"] * 2 + ["user"]
+    test_emails = {json.loads(l)["email"].strip() for l in (data_dir / "test_gold.jsonl").read_text().splitlines()}
+    assert not any(m["content"].split("\n\n", 1)[-1].strip() in test_emails for m in msgs if m["role"] == "user")
+
+
+def test_postprocess_fixes_uk_dates_and_unknown_factors():
+    good = generate(1, seed=5)[0]
+    d = good.submission.to_target_dict()
+    iso = d["inception_date"]
+    y, m, dd = iso.split("-")
+    d["inception_date"] = f"{dd}/{m}/{y}"
+    d["risk_factors"] = d["risk_factors"] + ["made_up"]
+    llm = MockBackend(lambda msgs: json.dumps(d))
+    assert extract("e", llm, retry=False).submission is None
+    r = extract("e", llm, retry=False, postprocess=True)
+    assert r.submission is not None and r.submission.inception_date.isoformat() == iso

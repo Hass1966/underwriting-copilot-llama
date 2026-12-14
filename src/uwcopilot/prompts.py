@@ -21,11 +21,38 @@ def extraction_user(email: str) -> str:
     return f"Broker email:\n\n{email.strip()}"
 
 
-def extraction_messages(email: str) -> list[dict]:
-    return [
-        {"role": "system", "content": EXTRACTION_SYSTEM},
-        {"role": "user", "content": extraction_user(email)},
-    ]
+def fewshot_pairs(k: int) -> list[dict]:
+    """k worked examples (user email -> assistant JSON) for few-shot prompting.
+
+    Drawn from a separate seed (424242), so they never overlap the train/valid/test
+    sets. Chosen to show ISO dates and several risk factors.
+    """
+    import json
+
+    from .synth import generate
+
+    pool = generate(60, seed=424242)
+    pool.sort(key=lambda e: -len(e.submission.risk_factors))  # most informative first
+    seen, picked = set(), []
+    for e in pool:  # one example per line of business where possible
+        if e.submission.line_of_business not in seen or len(seen) == 4:
+            picked.append(e)
+            seen.add(e.submission.line_of_business)
+        if len(picked) == k:
+            break
+    out = []
+    for e in picked:
+        out.append({"role": "user", "content": extraction_user(e.email)})
+        out.append({"role": "assistant", "content": json.dumps(e.submission.to_target_dict(), separators=(", ", ": "))})
+    return out
+
+
+def extraction_messages(email: str, fewshot: int = 0) -> list[dict]:
+    return (
+        [{"role": "system", "content": EXTRACTION_SYSTEM}]
+        + (fewshot_pairs(fewshot) if fewshot else [])
+        + [{"role": "user", "content": extraction_user(email)}]
+    )
 
 
 NOTE_SYSTEM = """You are an assistant to a specialty insurance underwriter.

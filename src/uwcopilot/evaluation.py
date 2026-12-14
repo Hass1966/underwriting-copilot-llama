@@ -25,7 +25,8 @@ def _p95(xs: list[float]) -> float:
     return xs[min(len(xs) - 1, int(round(0.95 * (len(xs) - 1))))] if xs else 0.0
 
 
-def eval_extraction(gold_path: Path, llm, limit: int | None = None, retry: bool = False) -> dict:
+def eval_extraction(gold_path: Path, llm, limit: int | None = None, retry: bool = False,
+                    fewshot: int = 0, postprocess: bool = False) -> dict:
     rows = load_jsonl(gold_path, limit)
     n = len(rows)
     json_ok = schema_ok = exact = decision_ok = 0
@@ -35,7 +36,7 @@ def eval_extraction(gold_path: Path, llm, limit: int | None = None, retry: bool 
     failures = []
     for row in rows:
         gold = row["gold"]
-        r = extract(row["email"], llm, retry=retry)
+        r = extract(row["email"], llm, retry=retry, fewshot=fewshot, postprocess=postprocess)
         lat.append(r.seconds)
         json_ok += r.json_valid
         pred = r.submission.to_target_dict() if r.submission else (r.data or {})
@@ -57,7 +58,8 @@ def eval_extraction(gold_path: Path, llm, limit: int | None = None, retry: bool 
     prec = tp / (tp + fp) if tp + fp else 0.0
     rec = tp / (tp + fn) if tp + fn else 0.0
     return {
-        "model": llm.name, "n": n,
+        "model": llm.name + (f" fewshot={fewshot}" if fewshot else "") + (" +postprocess" if postprocess else ""),
+        "n": n,
         "json_valid": round(json_ok / n, 3),
         "schema_valid": round(schema_ok / n, 3),
         "all_fields_exact": round(exact / n, 3),

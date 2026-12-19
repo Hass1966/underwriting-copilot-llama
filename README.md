@@ -33,18 +33,50 @@ broker email ──► [1] Extract (Llama 3.2 3B + LoRA) ──► validated JSO
 
 ## Results
 
-Fill these in from `eval/results/` after running the steps below.
+Measured on a Mac mini M2 Pro (16GB unified memory) with MLX on Metal, December 2026.
+Test set: 30 synthetic broker emails, greedy decoding. Treat these as a learning
+benchmark, not a production claim.
 
-| metric | base 3B (zero-shot) | 3B + LoRA |
-|---|---|---|
-| JSON valid | | |
-| schema valid | | |
-| all fields exact | | |
-| risk factor F1 | | |
-| end-to-end decision accuracy | | |
-| latency mean / p95 (s) | | |
+![Results: decision accuracy by approach and validation loss during training](docs/img/results.png)
 
-| retrieval (25 questions) | lexical hash baseline | bge-small-en-v1.5 |
+### The cost ladder: cheapest fix first
+
+| approach | schema valid | all fields exact | risk factor F1 | decision accuracy | latency mean (s) |
+|---|---|---|---|---|---|
+| zero-shot prompt | 10% | 10% | 0.50 | 10% | 2.2 |
+| + post-processing in code | 93% | 37% | 0.52 | 63% | 2.2 |
+| few-shot prompt (3 examples) | 83% | 53% | 0.75 | 80% | 3.1 |
+| **LoRA fine-tune** | **100%** | **93%** | **0.96** | **100%** | **2.3** |
+
+* **Code** fixed date formats for free but could not find risks the model missed.
+* **Few-shot** raised risk recall to 0.96 but precision fell to 0.62 (false alarms), and
+  about 900 extra prompt tokens made every call roughly 40% slower.
+* **LoRA** got format and risk recall right with a short prompt, so latency stayed at baseline.
+
+### Training
+
+| setting | value |
+|---|---|
+| base model | `mlx-community/Llama-3.2-3B-Instruct-4bit` |
+| method | LoRA, rank 8, top 16 layers, `mlx_lm.lora` |
+| trainable parameters | 6.9M of 3.2B (0.216%) |
+| run | 300 iterations, batch 4, about 45 minutes |
+| validation loss | 0.417 at step 0, 0.022 at 100, 0.005 at 200, 0.004 at 300 |
+
+The loss was flat after step 200, so 200 iterations would have been enough; going
+further only starts to memorise. A 30 step smoke test (120 examples, about four
+minutes) already lifted decision accuracy from 10% to 63%.
+
+### What went wrong (and what it teaches)
+
+* **Catastrophic forgetting.** The fine-tuned model lost general question answering
+  and can loop on a phrase. Keep one base model and route each task to its own adapter.
+* **Invented citations.** Plain and fine-tuned models both invent guideline limits and
+  clause IDs. Only RAG answers from the real clause.
+* **False refusal.** RAG sometimes answered "not covered" even when retrieval found the
+  right clauses, so retrieval and generation need separate evals.
+
+| retrieval (25 questions) | lexical hash baseline | bge-small-en-v1.5 (not yet run) |
 |---|---|---|
 | recall@1 | 0.68 | |
 | recall@3 | 0.92 | |

@@ -122,11 +122,57 @@ class Retriever:
 
 
 # ---------------------------------------------------------------- grounded Q&A
+REFUSAL = "not covered by the guidelines"
+_NUM_RE = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(million|mn|bn|billion|thousand|m\b|k\b)?", re.I)
+_MULT = {"million": 1e6, "mn": 1e6, "m": 1e6, "bn": 1e9, "billion": 1e9, "thousand": 1e3, "k": 1e3}
+
+
 def cited_ids(text: str) -> list[str]:
     return sorted(set(CITE_RE.findall(text)))
 
 
+def numbers(text: str) -> set[int]:
+    """Amounts and counts in a text, normalised (2.5m and 2,500,000 both become 2500000).
+    Clause IDs are removed first so [PI-1.1] is not read as a number."""
+    text = CITE_RE.sub(" ", text)
+    text = re.sub(r"\b[A-Z]{2,3}-\d+\.\d+\b", " ", text)
+    out = set()
+    for num, unit in _NUM_RE.findall(text):
+        try:
+            v = float(num.replace(",", ""))
+        except ValueError:
+            continue
+        out.add(round(v * _MULT.get(unit.lower(), 1)))
+    return out
+
+
+def grounding_checks(answer: str, chunks: list[Chunk], retrieved: list[str]) -> dict:
+    """Checks a citation check alone misses:
+    * invalid: cites a clause that was not retrieved (invented or unsupported)
+    * ungrounded: answers without citing anything and without refusing
+    * unsupported_numbers: states an amount that appears in none of the cited clauses
+      (catches "the limit is 2 million [PI-1.1]" when PI-1.1 says 10,000,000)
+    """
+    cites = cited_ids(answer)
+    refused = REFUSAL in answer.lower()
+    by_id = {c.clause_id: c for c in chunks}
+    cited_text = " ".join(by_id[c].text for c in cites if c in by_id)
+    stated = numbers(answer) - {n for n in numbers(answer) if n < 10}  # ignore small counts like "3 claims"
+    return {
+        "citations": cites,
+        "invalid_citations": [c for c in cites if c not in retrieved],
+        "model_refused": refused,
+        "ungrounded": not cites and not refused,
+        "unsupported_numbers": sorted(n for n in stated if n not in numbers(cited_text)),
+    }
+
+
 def ask(question: str, retriever: Retriever, llm, line: str | None = None, k: int = 4) -> dict:
+    """Grounded Q&A with checks and an extractive fallback.
+
+    A small model sometimes refuses even when retrieval found the right clause. Rather than
+    return a bare refusal, show the top retrieved clause verbatim, clearly marked for review.
+    """
     from .prompts import ASK_SYSTEM
 
     hits = retriever.search(question, k=k, line=line)
@@ -136,11 +182,17 @@ def ask(question: str, retriever: Retriever, llm, line: str | None = None, k: in
         {"role": "user", "content": f"Guideline clauses:\n{context}\n\nQuestion: {question}"},
     ], max_tokens=200)
     retrieved = [c.clause_id for c, _ in hits]
-    cites = cited_ids(gen.text)
-    return {
-        "answer": gen.text.strip(),
-        "retrieved": retrieved,
-        "citations": cites,
-        "invalid_citations": [c for c in cites if c not in retrieved],  # hallucinated IDs
-        "seconds": round(gen.seconds, 2),
-    }
+    answer = gen.text.strip()
+    checks = grounding_checks(answer, retriever.chunks, retrieved)
+    fallback = None
+    if checks["model_refused"] and hits:
+        top = hits[0][0]
+        fallback = "extractive"
+        answer = (f"The model found no direct answer. The closest guideline clause is shown for review: "
+                  f"[{top.clause_id}] {top.title}: {top.text}")
+    out = {"answer": answer, "model_answer": gen.text.strip(), "retrieved": retrieved, "fallback": fallback,
+           "seconds": round(gen.seconds, 2)}
+    out.update(checks)
+    if fallback:  # the shown answer now cites the fallback clause
+        out["citations"] = cited_ids(answer)
+    return out

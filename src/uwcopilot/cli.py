@@ -31,6 +31,18 @@ def main(argv: list[str] | None = None) -> None:
     g.add_argument("--test", type=int, default=100)
     g.add_argument("--seed", type=int, default=7)
 
+    h = sub.add_parser("generate-hard", help="generate the harder held-out test set (never used for training)")
+    h.add_argument("--n", type=int, default=300)
+    h.add_argument("--seed", type=int, default=2027)
+
+    ss = sub.add_parser("subset", help="make a smaller training set for the learning curve")
+    ss.add_argument("--n", type=int, required=True)
+    ss.add_argument("--out", required=True, help="output folder, e.g. data/lc_100")
+
+    cv = sub.add_parser("curve", help="learning curve table from saved results named lc<N>_<set>")
+    cv.add_argument("--sizes", default="50,100,200,400,800")
+    cv.add_argument("--set", default="hard", choices=["standard", "hard"])
+
     e = sub.add_parser("eval-extract", help="score an extractor on the test set")
     e.add_argument("--backend", default=config.EXTRACTOR)
     e.add_argument("--adapter", default=None, help="LoRA adapter dir (omit for base model)")
@@ -39,6 +51,8 @@ def main(argv: list[str] | None = None) -> None:
     e.add_argument("--fewshot", type=int, default=0, help="number of worked examples in the prompt (e.g. 3)")
     e.add_argument("--postprocess", action="store_true", help="normalise dates and drop unknown risk factors in code")
     e.add_argument("--name", required=True, help="results file name, e.g. base or lora")
+    e.add_argument("--set", default="standard", choices=["standard", "hard"], help="which test set to score")
+    e.add_argument("--label", default=None, help="column label for compare tables, e.g. 'Qwen 3B + LoRA'")
 
     r = sub.add_parser("eval-retrieval", help="retrieval recall and MRR")
     r.add_argument("--embedder", default=config.EMBEDDER)
@@ -71,13 +85,44 @@ def main(argv: list[str] | None = None) -> None:
 
         print(write_dataset(config.DATA, args.train, args.valid, args.test, args.seed))
 
+    elif args.cmd == "generate-hard":
+        from .synth_hard import write_hard_set
+
+        print(json.dumps(write_hard_set(config.DATA, args.n, args.seed), indent=2))
+
+    elif args.cmd == "subset":
+        import shutil
+
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        lines = (config.DATA / "train.jsonl").read_text().splitlines()
+        (out / "train.jsonl").write_text("\n".join(lines[: args.n]) + "\n")
+        shutil.copy(config.DATA / "valid.jsonl", out / "valid.jsonl")
+        print(f"{min(args.n, len(lines))} training examples in {out}")
+
+    elif args.cmd == "curve":
+        rows = ["| training examples | decision accuracy | 95% range | all fields exact | risk factor F1 |",
+                "|---|---|---|---|---|"]
+        for n in args.sizes.split(","):
+            f = config.RESULTS / f"extract_lc{n}_{args.set}.json"
+            if f.exists():
+                r = json.loads(f.read_text())
+                lo, hi = r["decision_accuracy_ci95"]
+                rows.append(f"| {n} | {r['decision_accuracy_end_to_end']} | {lo} to {hi} | {r['all_fields_exact']} | {r['risk_factor_f1']} |")
+        print("\n".join(rows))
+
     elif args.cmd == "eval-extract":
         from .evaluation import eval_extraction
         from .llm import make_backend
 
-        res = eval_extraction(config.DATA / "test_gold.jsonl", make_backend(args.backend, args.adapter), args.limit, args.retry,
+        gold = config.GOLD[args.set]
+        if not gold.exists():
+            raise SystemExit(f"{gold.name} not found: run `make data` (and `make hard` for the hard set) first")
+        res = eval_extraction(gold, make_backend(args.backend, args.adapter), args.limit, args.retry,
                               args.fewshot, args.postprocess)
-        print(json.dumps({k: v for k, v in res.items() if k != "sample_failures"}, indent=2))
+        if args.label:
+            res["label"] = args.label
+        print(json.dumps({k: v for k, v in res.items() if k not in ("sample_failures", "decision_accuracy_by_tag")}, indent=2))
         _save(f"extract_{args.name}", res)
 
     elif args.cmd == "eval-retrieval":

@@ -2,12 +2,15 @@
 
 - MLXBackend: Apple Silicon (Metal) via mlx-lm, optionally with a LoRA adapter.
 - OllamaBackend: any machine running Ollama (e.g. a Linux box), no adapter.
+- AnthropicBackend: a pay per token API baseline (Claude), to compare cost and
+  accuracy with the local fine-tune. Send only synthetic data to it.
 - MockBackend: deterministic stand-in for tests and CI.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import time
 import urllib.request
 from dataclasses import dataclass
@@ -18,6 +21,8 @@ from typing import Callable, Protocol
 class Generation:
     text: str
     seconds: float
+    tokens_in: int = 0
+    tokens_out: int = 0
 
 
 class LLM(Protocol):
@@ -36,7 +41,10 @@ class MLXBackend:
     def chat(self, messages: list[dict], max_tokens: int = 400) -> Generation:
         from mlx_lm import generate
 
-        prompt = self.tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+        try:
+            prompt = self.tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+        except Exception:  # some templates (e.g. Mistral) reject a system role: fold it into the first user turn
+            prompt = self.tokenizer.apply_chat_template(merge_system(messages), add_generation_prompt=True, tokenize=False)
         kwargs = {}
         try:
             from mlx_lm.sample_utils import make_sampler
@@ -46,7 +54,58 @@ class MLXBackend:
             pass
         t0 = time.perf_counter()
         text = generate(self.model, self.tokenizer, prompt=prompt, max_tokens=max_tokens, verbose=False, **kwargs)
-        return Generation(text=text, seconds=time.perf_counter() - t0)
+        secs = time.perf_counter() - t0
+        return Generation(text=text, seconds=secs, tokens_in=len(self.tokenizer.encode(prompt)),
+                          tokens_out=len(self.tokenizer.encode(text)))
+
+
+def merge_system(messages: list[dict]) -> list[dict]:
+    """Fold a system message into the first user message, for chat templates without a system role."""
+    if not messages or messages[0]["role"] != "system":
+        return messages
+    sys, rest = messages[0]["content"], [dict(m) for m in messages[1:]]
+    for m in rest:
+        if m["role"] == "user":
+            m["content"] = f"{sys}\n\n{m['content']}"
+            break
+    return rest
+
+
+class AnthropicBackend:
+    """Claude through the Messages API. Needs ANTHROPIC_API_KEY. Records tokens so cost can be compared.
+
+    price_per_mtok is (input, output) USD per million tokens; override with UWC_PRICE_IN / UWC_PRICE_OUT
+    if the list price has changed.
+    """
+
+    URL = "https://api.anthropic.com/v1/messages"
+
+    def __init__(self, model: str = "claude-haiku-5-5"):
+        self.name = f"anthropic:{model}"
+        self.model = model
+        self.key = os.environ.get("ANTHROPIC_API_KEY")
+        if not self.key:
+            raise SystemExit("Set ANTHROPIC_API_KEY to run the API baseline (synthetic data only).")
+        self.price_per_mtok = (float(os.getenv("UWC_PRICE_IN", "0.10")), float(os.getenv("UWC_PRICE_OUT", "0.50")))
+
+    def request_body(self, messages: list[dict], max_tokens: int) -> dict:
+        system = "\n".join(m["content"] for m in messages if m["role"] == "system")
+        body = {"model": self.model, "max_tokens": max_tokens, "temperature": 0,
+                "messages": [m for m in messages if m["role"] != "system"]}
+        if system:
+            body["system"] = system
+        return body
+
+    def chat(self, messages: list[dict], max_tokens: int = 400) -> Generation:
+        req = urllib.request.Request(self.URL, data=json.dumps(self.request_body(messages, max_tokens)).encode(), headers={
+            "x-api-key": self.key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+        t0 = time.perf_counter()
+        with urllib.request.urlopen(req, timeout=120) as r:
+            out = json.loads(r.read())
+        text = "".join(b.get("text", "") for b in out.get("content", []))
+        u = out.get("usage", {})
+        return Generation(text=text, seconds=time.perf_counter() - t0,
+                          tokens_in=u.get("input_tokens", 0), tokens_out=u.get("output_tokens", 0))
 
 
 class OllamaBackend:
@@ -86,4 +145,6 @@ def make_backend(spec: str, adapter_path: str | None = None) -> LLM:
         if adapter_path:
             raise ValueError("Ollama backend does not load LoRA adapters here; fuse and import the model instead")
         return OllamaBackend(model)
-    raise ValueError(f"Unknown backend spec {spec!r}; use mlx:<model> or ollama:<model>")
+    if kind == "anthropic":
+        return AnthropicBackend(model or "claude-haiku-5-5")
+    raise ValueError(f"Unknown backend spec {spec!r}; use mlx:<model>, ollama:<model> or anthropic:<model>")

@@ -64,5 +64,7 @@ are given: the decision is made by the rules engine, you only explain it."""
 
 ASK_SYSTEM = """You answer underwriting guideline questions.
 Use ONLY the clauses provided. Cite clause IDs in square brackets, e.g. [PR-2.2].
-If the clauses do not answer the question, say "Not covered by the guidelines."
+Copy amounts exactly as the clause states them.
+If any clause applies to the question, answer from it, even if it only partly answers.
+Reply "Not covered by the guidelines." only when none of the clauses apply.
 Keep answers under 80 words."""

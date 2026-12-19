@@ -6,6 +6,7 @@ Opens http://127.0.0.1:7860. All models load once at startup.
 Tab 1 Extraction:  fine-tuning fixes FORMAT and VOCABULARY.
 Tab 2 Guidelines:  RAG fixes KNOWLEDGE; fine-tuning does not.
 Tab 3 Triage:      the full pipeline, rules engine decides, trace shown.
+Tab 4 Results:     every saved evaluation as bars with 95% ranges, ready for screenshots.
 """
 
 from __future__ import annotations
@@ -16,8 +17,7 @@ from pathlib import Path
 from . import config
 from .agent import triage
 from .extract import extract
-from .prompts import ASK_SYSTEM
-from .rag import CITE_RE, Retriever, load_guidelines, make_embedder
+from .rag import CITE_RE, Retriever, ask, grounding_checks, load_guidelines, make_embedder
 from .schema import FIELD_ORDER
 
 PLAIN_ASK_SYSTEM = """You answer questions about our specialty insurance underwriting guidelines.
@@ -33,16 +33,34 @@ DEMO_QUESTIONS = [
 
 
 def load_samples(n: int = 5) -> list[dict]:
+    rows: list[dict] = []
     gold = config.DATA / "test_gold.jsonl"
+    hard = config.GOLD["hard"]
+    if hard.exists():  # hard examples first: one per layout, so the demo shows the difficult cases
+        seen = set()
+        for l in hard.read_text().splitlines():
+            r = json.loads(l)
+            layout = next((t for t in r["tags"] if t in ("table", "texting", "reply_chain", "narrative")), "")
+            if layout not in seen:
+                seen.add(layout)
+                rows.append(dict(r, set="hard"))
     if gold.exists():
-        rows = [json.loads(l) for l in gold.read_text().splitlines()[:n]]
+        rows += [dict(json.loads(l), set="standard") for l in gold.read_text().splitlines()[:n]]
     else:
         from .rules import evaluate
         from .synth import generate
 
-        rows = [{"email": e.email, "gold": e.submission.to_target_dict(),
+        rows = [{"email": e.email, "gold": e.submission.to_target_dict(), "set": "standard",
                  "decision": evaluate(e.submission).decision.value} for e in generate(n, seed=99)]
     return rows
+
+
+def environment_label(model: str) -> str:
+    from .evaluation import environment
+
+    env = environment()
+    name = model.split("/")[-1].replace("-Instruct-4bit", "").replace("-", " ")
+    return f"{name} on {env['chip']} ({env['ram']}), MLX on Metal"
 
 
 # ------------------------------------------------------------------ scoring
@@ -67,7 +85,7 @@ def score_extraction(llm, email: str, gold: dict | None) -> tuple[str, str]:
     return shown, "  \n".join(lines)
 
 
-def score_answer(text: str, valid_ids: set[str], retrieved: list[str] | None) -> str:
+def score_answer(text: str, valid_ids: set[str], retrieved: list[str] | None, chunks=None) -> str:
     cites = sorted(set(CITE_RE.findall(text)))
     invented = [c for c in cites if c not in valid_ids]
     lines = [f"citations: {', '.join(cites) if cites else 'none'}"]
@@ -75,7 +93,53 @@ def score_answer(text: str, valid_ids: set[str], retrieved: list[str] | None) ->
     if retrieved is not None:
         unsupported = [c for c in cites if c not in retrieved]
         lines.append("✅ all citations were retrieved" if cites and not unsupported else ("⚠️ cites clauses not retrieved" if unsupported else ""))
+    if chunks is not None:
+        g = grounding_checks(text, chunks, retrieved if retrieved is not None else [c.clause_id for c in chunks])
+        if g["ungrounded"]:
+            lines.append("❌ ungrounded: answers without citing any clause")
+        if g["unsupported_numbers"]:
+            lines.append("❌ amounts not in the cited clause: " + ", ".join(f"{n:,}" for n in g["unsupported_numbers"]))
+        elif cites:
+            lines.append("✅ amounts match the cited clause")
     return "  \n".join(l for l in lines if l)
+
+
+def results_html() -> str:
+    """Saved evaluations as horizontal bars (decision accuracy) with the 95% range, grouped by test set."""
+    files = sorted(config.RESULTS.glob("extract_*.json")) if config.RESULTS.exists() else []
+    if not files:
+        return "<p>No results yet. Run <code>make studio</code> or the eval targets, then reload.</p>"
+    groups: dict[str, list[dict]] = {}
+    for f in files:
+        r = json.loads(f.read_text())
+        groups.setdefault(r.get("test_set", "test_gold.jsonl"), []).append(r)
+    css = ("<style>.rb{font:14px system-ui;margin:4px 0 22px}.rr{display:grid;grid-template-columns:200px 1fr 230px;"
+           "gap:10px;align-items:center;margin:5px 0}.rt{background:#eef1f5;border-radius:4px;height:18px;position:relative}"
+           ".rf{background:#257de0;height:18px;border-radius:4px}.rc{position:absolute;top:-3px;height:24px;"
+           "border-left:2px solid #191919;border-right:2px solid #191919}.rv{font-variant-numeric:tabular-nums}"
+           ".rtab td,.rtab th{padding:4px 18px 4px 0;text-align:left}</style>")
+    out = [css]
+    for set_name, rs in groups.items():
+        title = "Hard held-out set" if "hard" in set_name else "Standard test set"
+        out.append(f"<h3>{title}: decision accuracy, with 95% range</h3><div class='rb'>")
+        for r in sorted(rs, key=lambda r: r["decision_accuracy_end_to_end"]):
+            acc = r["decision_accuracy_end_to_end"]
+            lo, hi = r.get("decision_accuracy_ci95", [acc, acc])
+            label = r.get("label") or r["model"].split("/")[-1]
+            cost = r.get("cost_usd_per_1k_calls")
+            extra = f" · ${cost}/1k calls" if cost else f" · {r['latency_mean_s']}s"
+            out.append(f"<div class='rr'><div>{label}</div><div class='rt'><div class='rf' style='width:{acc * 100:.1f}%'></div>"
+                       f"<div class='rc' style='left:{lo * 100:.1f}%;width:{(hi - lo) * 100:.1f}%'></div></div>"
+                       f"<div class='rv'>{acc:.0%} (n={r['n']}){extra}</div></div>")
+        out.append("</div>")
+    hard = [r for rs in groups.values() for r in rs if r.get("decision_accuracy_by_tag")]
+    if hard:
+        best = max(hard, key=lambda r: r["decision_accuracy_end_to_end"])
+        rows = "".join(f"<tr><td>{t}</td><td>{v['accuracy']:.0%}</td><td>{v['n']}</td></tr>"
+                       for t, v in best["decision_accuracy_by_tag"].items())
+        out.append(f"<h3>Where the best model still fails: {best.get('label') or best['model']}</h3>"
+                   f"<table class='rtab'><tr><th>difficulty</th><th>decision accuracy</th><th>emails</th></tr>{rows}</table>")
+    return "".join(out)
 
 
 # ------------------------------------------------------------------ app
@@ -84,7 +148,9 @@ def build_demo(plain, tuned, retriever: Retriever, samples: list[dict]):
 
     valid_ids = {c.clause_id for c in retriever.chunks}
     guideline_context = "\n".join(c.rendered for c in retriever.chunks[:6])
-    sample_labels = [f"{i + 1}. {s['gold']['insured_name']} ({s['gold']['line_of_business']})" for i, s in enumerate(samples)]
+    sample_labels = [f"{i + 1}. [{s.get('set', 'standard')}] {s['gold']['insured_name']} ({s['gold']['line_of_business']})"
+                     + (f" {', '.join(t for t in s.get('tags', []) if t != 'unseen_wording')}" if s.get("tags") else "")
+                     for i, s in enumerate(samples)]
 
     def pick_sample(label):
         return samples[sample_labels.index(label)]["email"] if label in sample_labels else ""
@@ -110,15 +176,16 @@ def build_demo(plain, tuned, retriever: Retriever, samples: list[dict]):
     def run_question(q, line):
         line = None if line == "any" else line
         plain_msgs = [{"role": "system", "content": PLAIN_ASK_SYSTEM}, {"role": "user", "content": q}]
+        chunks = retriever.chunks
         a = plain.chat(plain_msgs, 200).text.strip()
         b = tuned.chat(plain_msgs, 200).text.strip()
-        hits = retriever.search(q, k=4, line=line)
-        ctx = "\n".join(ch.rendered for ch, _ in hits)
-        retrieved = [ch.clause_id for ch, _ in hits]
-        c = plain.chat([{"role": "system", "content": ASK_SYSTEM},
-                        {"role": "user", "content": f"Guideline clauses:\n{ctx}\n\nQuestion: {q}"}], 200).text.strip()
-        return (a, score_answer(a, valid_ids, None), b, score_answer(b, valid_ids, None),
-                c, score_answer(c, valid_ids, retrieved) + f"  \nretrieved: {', '.join(retrieved)}")
+        out = ask(q, retriever, plain, line=line)
+        c, retrieved = out["answer"], out["retrieved"]
+        note = ("  \n⚠️ the model refused although a clause was retrieved: showing that clause for review"
+                if out["fallback"] else "")
+        return (a, score_answer(a, valid_ids, None, chunks), b, score_answer(b, valid_ids, None, chunks),
+                c, score_answer(out["model_answer"] if not out["fallback"] else c, valid_ids, retrieved, chunks)
+                + note + f"  \nretrieved: {', '.join(retrieved)}")
 
     def run_triage(email):
         out = triage(email, tuned, retriever, plain)
@@ -131,7 +198,8 @@ def build_demo(plain, tuned, retriever: Retriever, samples: list[dict]):
         return head + "\n\n**Rules triggered**\n" + trig, out.note or "", out.citation_check, out.trace
 
     with gr.Blocks(title="Underwriting Copilot: fine-tuning vs RAG") as demo:
-        gr.Markdown("# Underwriting Copilot\nLlama 3.2 3B on a Mac mini: **plain** vs **fine-tuned (LoRA)** vs **plain + RAG**. Synthetic data only.")
+        gr.Markdown(f"# Underwriting Copilot\n{environment_label(config.BASE_MODEL)}: **plain** vs **fine-tuned (LoRA)** "
+                    "vs **plain + RAG**. Synthetic data only.")
 
         with gr.Tab("1. Extraction (fine-tuning wins)"):
             gr.Markdown("Messy broker email to strict JSON. *Fine-tuning teaches behaviour: format and vocabulary.*")
@@ -158,9 +226,11 @@ def build_demo(plain, tuned, retriever: Retriever, samples: list[dict]):
                 go2 = gr.Button("Ask all three", variant="primary", scale=1)
             with gr.Row():
                 outs2 = []
-                for title in ["Plain Llama", "Fine-tuned Llama (LoRA)", "Plain Llama + RAG"]:
+                for title, sub in [("Plain Llama", "no guidelines, no retrieval"),
+                                   ("Fine-tuned Llama (LoRA)", "for comparison only: production routes questions to the base model"),
+                                   ("Plain Llama + RAG", "what production uses, with grounding checks")]:
                     with gr.Column():
-                        gr.Markdown(f"### {title}")
+                        gr.Markdown(f"### {title}\n<small>{sub}</small>")
                         o = gr.Textbox(lines=8, label="answer")
                         s = gr.Markdown()
                         outs2 += [o, s]
@@ -180,6 +250,12 @@ def build_demo(plain, tuned, retriever: Retriever, samples: list[dict]):
                 check = gr.JSON(label="Citation check")
                 trace = gr.JSON(label="Trace")
             go3.click(run_triage, email3, [decision, note, check, trace])
+
+        with gr.Tab("4. Results"):
+            gr.Markdown("Every saved evaluation. Bars show decision accuracy; the black bracket is the 95% range, "
+                        "which shrinks as the test set grows. Machine: " + environment_label(config.BASE_MODEL))
+            res = gr.HTML(results_html())
+            gr.Button("Reload results").click(results_html, None, res)
 
     return demo
 

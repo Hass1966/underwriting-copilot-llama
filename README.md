@@ -76,6 +76,15 @@ minutes) already lifted decision accuracy from 10% to 63%.
 * **False refusal.** RAG sometimes answered "not covered" even when retrieval found the
   right clauses, so retrieval and generation need separate evals.
 
+### Round two: a harder test (in progress)
+
+The 100% above was measured on emails from the same generator as the training data, so it
+may partly reflect learned templates. Round two adds 300 held-out emails with unseen wording,
+layouts (tables, reply chains, text messages), distractor amounts and dates, and reassuring
+statements that must not become risk factors. It also compares Qwen 2.5 3B and Llama 3.1 8B,
+plots a learning curve from 50 to 800 examples, and measures a pay per token baseline.
+Every result now carries a 95% range. See [docs/mac-studio-runbook.md](docs/mac-studio-runbook.md).
+
 | retrieval (25 questions) | lexical hash baseline | bge-small-en-v1.5 (not yet run) |
 |---|---|---|
 | recall@1 | 0.68 | |

@@ -193,3 +193,113 @@ def test_postprocess_fixes_uk_dates_and_unknown_factors():
     assert extract("e", llm, retry=False).submission is None
     r = extract("e", llm, retry=False, postprocess=True)
     assert r.submission is not None and r.submission.inception_date.isoformat() == iso
+
+
+# ---------------------------------------------------------------- hard test set and honest scoring
+def test_hard_set_is_held_out(tmp_path, data_dir):
+    from uwcopilot import synth, synth_hard
+
+    info = synth_hard.write_hard_set(tmp_path, n=60, seed=11)
+    rows = [json.loads(l) for l in Path(info["path"]).read_text().splitlines()]
+    train_text = (data_dir / "train.jsonl").read_text()
+    training_phrases = [p for ps in synth.FACTOR_PHRASES.values() for p in ps]
+    for r in rows:
+        Submission.model_validate(r["gold"])  # gold is always valid
+        assert r["email"] not in train_text
+        assert not any(p in r["email"] for p in training_phrases)  # unseen wording only
+        assert r["gold"]["insured_name"].split()[0] not in synth.NAME_A
+    assert {"distractor", "hard_negative", "table", "texting"} <= set(info["tags"])
+
+
+def test_hard_negatives_never_contradict_gold():
+    import random
+
+    from uwcopilot import synth_hard
+
+    rng = random.Random(3)
+    for _ in range(200):
+        s = synth_hard.submission(rng)
+        email, tags = synth_hard.render(s, rng)
+        for phrase, factor in synth_hard.NEGATION_FOR.items():
+            if phrase in email.lower() or phrase in email:
+                assert factor not in s.risk_factors
+
+
+def test_distractor_limit_differs_from_gold():
+    import random
+
+    from uwcopilot import synth_hard
+
+    rng = random.Random(5)
+    for _ in range(200):
+        s = synth_hard.submission(rng)
+        email, tags = synth_hard.render(s, rng)
+        if "distractor" in tags:
+            assert "Expiring programme" in email and str(s.limit_requested) not in email.split(">")[-1]
+
+
+def test_wilson_interval_is_honest_on_small_sets():
+    from uwcopilot.evaluation import wilson
+
+    lo, hi = wilson(30, 30)
+    assert 0.85 < lo < 0.9 and hi == 1.0  # 30/30 does not prove 100%
+    lo2, _ = wilson(300, 300)
+    assert lo2 > 0.98
+
+
+def test_eval_reports_tags_ci_and_cost(tmp_path):
+    from uwcopilot import synth_hard
+
+    info = synth_hard.write_hard_set(tmp_path, n=20, seed=4)
+    rows = [json.loads(l) for l in Path(info["path"]).read_text().splitlines()]
+    llm = oracle({r["email"].strip(): r["gold"] for r in rows})
+    llm.price_per_mtok = (1.0, 5.0)
+    res = eval_extraction(Path(info["path"]), llm)
+    assert res["decision_accuracy_end_to_end"] == 1.0 and res["decision_accuracy_ci95"][1] == 1.0
+    assert "distractor" in res["decision_accuracy_by_tag"] or "table" in res["decision_accuracy_by_tag"]
+    assert res["environment"]["chip"]
+
+
+# ---------------------------------------------------------------- grounded Q&A fixes
+def test_numbers_normalise_formats():
+    from uwcopilot.rag import numbers
+
+    assert numbers("up to GBP 10,000,000 [PI-1.1]") == {10_000_000}
+    assert numbers("about 2.5m or 2,500k") == {2_500_000}
+    assert 1 not in numbers("see PI-1.1")
+
+
+def test_wrong_amount_is_flagged_even_with_a_valid_citation(retriever):
+    from uwcopilot.rag import grounding_checks
+
+    ids = [c.clause_id for c in retriever.chunks]
+    bad = grounding_checks("You can bind up to £2 million [PI-1.1].", retriever.chunks, ids)
+    good = grounding_checks("You can bind up to GBP 10,000,000 [PI-1.1].", retriever.chunks, ids)
+    assert bad["unsupported_numbers"] == [2_000_000] and good["unsupported_numbers"] == []
+
+
+def test_uncited_answer_is_flagged_ungrounded(retriever):
+    from uwcopilot.rag import grounding_checks
+
+    out = grounding_checks("The limit is £2 million.", retriever.chunks, [])
+    assert out["ungrounded"] and not out["model_refused"]
+
+
+def test_false_refusal_gets_extractive_fallback(retriever):
+    from uwcopilot.rag import ask
+
+    out = ask("Shipments transit the Red Sea. What do I need to do?", retriever,
+              MockBackend(lambda m: "Not covered by the guidelines."), line="marine_cargo")
+    assert out["model_refused"] and out["fallback"] == "extractive"
+    assert out["citations"] and out["citations"][0] in out["retrieved"]
+    assert "for review" in out["answer"]
+
+
+def test_api_baseline_request_shape(monkeypatch):
+    from uwcopilot.llm import AnthropicBackend, merge_system
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    body = AnthropicBackend().request_body([{"role": "system", "content": "S"}, {"role": "user", "content": "U"}], 50)
+    assert body["system"] == "S" and body["messages"] == [{"role": "user", "content": "U"}] and body["temperature"] == 0
+    assert merge_system([{"role": "system", "content": "S"}, {"role": "user", "content": "U"}]) == [
+        {"role": "user", "content": "S\n\nU"}]

@@ -90,6 +90,10 @@ class AnthropicBackend:
         self.price_per_mtok = (float(os.getenv("UWC_PRICE_IN", "0.10")), float(os.getenv("UWC_PRICE_OUT", "0.50")))
 
     def request_body(self, messages: list[dict], max_tokens: int) -> dict:
+        # Newer Claude models reason before answering, and those reasoning tokens count against
+        # max_tokens. The 400 used for local models cut the JSON off mid-object, so give the API
+        # model room (UWC_API_MAX_TOKENS). The extra tokens are billed and show in the cost figures.
+        max_tokens = max(max_tokens, int(os.getenv("UWC_API_MAX_TOKENS", "4096")))
         system = "\n".join(m["content"] for m in messages if m["role"] == "system")
         # Newer Claude models reject `temperature`; they are not seeded like the local greedy runs,
         # so API results can vary slightly between runs.
@@ -109,7 +113,9 @@ class AnthropicBackend:
         except urllib.error.HTTPError as e:  # show the API's own explanation, not just the status code
             detail = e.read().decode(errors="replace")
             raise SystemExit(f"Anthropic API error {e.code}: {detail}") from None
-        text = "".join(b.get("text", "") for b in out.get("content", []))
+        text = "".join(b.get("text", "") for b in out.get("content", []) if b.get("type") == "text")
+        if out.get("stop_reason") == "max_tokens":
+            text += "\n[truncated: stop_reason=max_tokens]"
         u = out.get("usage", {})
         return Generation(text=text, seconds=time.perf_counter() - t0,
                           tokens_in=u.get("input_tokens", 0), tokens_out=u.get("output_tokens", 0))

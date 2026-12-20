@@ -300,6 +300,7 @@ def test_api_baseline_request_shape(monkeypatch):
 
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     body = AnthropicBackend().request_body([{"role": "system", "content": "S"}, {"role": "user", "content": "U"}], 50)
+    assert body["max_tokens"] >= 4096  # room for the model's reasoning before the JSON
     assert body["system"] == "S" and body["messages"] == [{"role": "user", "content": "U"}] and "temperature" not in body
     assert merge_system([{"role": "system", "content": "S"}, {"role": "user", "content": "U"}]) == [
         {"role": "user", "content": "S\n\nU"}]

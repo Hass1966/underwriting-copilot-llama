@@ -1,97 +1,97 @@
 {
   "model": "anthropic:claude-haiku-5-5",
   "n": 300,
-  "json_valid": 0.23,
-  "schema_valid": 0.23,
-  "all_fields_exact": 0.227,
+  "json_valid": 1.0,
+  "schema_valid": 1.0,
+  "all_fields_exact": 0.973,
   "field_accuracy": {
-    "insured_name": 0.23,
-    "broker": 0.227,
-    "line_of_business": 0.23,
-    "territory": 0.23,
-    "currency": 0.23,
-    "limit_requested": 0.23,
-    "deductible": 0.23,
-    "annual_revenue": 0.23,
-    "inception_date": 0.23,
-    "claims_last_5y": 0.23,
-    "claims_amount_last_5y": 0.23
+    "insured_name": 0.997,
+    "broker": 0.983,
+    "line_of_business": 1.0,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 1.0,
+    "deductible": 1.0,
+    "annual_revenue": 1.0,
+    "inception_date": 1.0,
+    "claims_last_5y": 0.993,
+    "claims_amount_last_5y": 1.0
   },
   "risk_factor_precision": 1.0,
-  "risk_factor_recall": 0.118,
-  "risk_factor_f1": 0.211,
-  "decision_accuracy_end_to_end": 0.23,
+  "risk_factor_recall": 1.0,
+  "risk_factor_f1": 1.0,
+  "decision_accuracy_end_to_end": 1.0,
   "decision_accuracy_ci95": [
-    0.186,
-    0.281
+    0.987,
+    1.0
   ],
   "all_fields_exact_ci95": [
-    0.183,
-    0.277
+    0.948,
+    0.986
   ],
   "decision_accuracy_by_tag": {
     "distractor": {
-      "accuracy": 0.214,
+      "accuracy": 1.0,
       "n": 131,
       "ci95": [
-        0.152,
-        0.292
+        0.972,
+        1.0
       ]
     },
     "hard_negative": {
-      "accuracy": 0.14,
+      "accuracy": 1.0,
       "n": 178,
       "ci95": [
-        0.097,
-        0.199
+        0.979,
+        1.0
       ]
     },
     "narrative": {
-      "accuracy": 0.202,
+      "accuracy": 1.0,
       "n": 89,
       "ci95": [
-        0.132,
-        0.297
+        0.959,
+        1.0
       ]
     },
     "reply_chain": {
-      "accuracy": 0.254,
+      "accuracy": 1.0,
       "n": 59,
       "ci95": [
-        0.161,
-        0.378
+        0.939,
+        1.0
       ]
     },
     "table": {
-      "accuracy": 0.287,
+      "accuracy": 1.0,
       "n": 80,
       "ci95": [
-        0.2,
-        0.395
+        0.954,
+        1.0
       ]
     },
     "texting": {
-      "accuracy": 0.181,
+      "accuracy": 1.0,
       "n": 72,
       "ci95": [
-        0.109,
-        0.285
+        0.949,
+        1.0
       ]
     },
     "unseen_wording": {
-      "accuracy": 0.23,
+      "accuracy": 1.0,
       "n": 300,
       "ci95": [
-        0.186,
-        0.281
+        0.987,
+        1.0
       ]
     }
   },
-  "latency_mean_s": 2.0,
-  "latency_p95_s": 2.33,
+  "latency_mean_s": 2.14,
+  "latency_p95_s": 2.66,
   "tokens_in_per_call": 628,
-  "tokens_out_per_call": 394,
-  "cost_usd_per_1k_calls": 0.2596,
+  "tokens_out_per_call": 456,
+  "cost_usd_per_1k_calls": 0.2909,
   "test_set": "test_hard_gold.jsonl",
   "environment": {
     "chip": "Apple M2 Max",
@@ -101,106 +101,187 @@
   "sample_failures": [
     {
       "gold": {
-        "insured_name": "Ingram Design Partners AG",
-        "broker": "Old Broad Street Risk",
-        "line_of_business": "professional_indemnity",
-        "territory": "Spain",
-        "currency": "USD",
-        "limit_requested": 14000000,
-        "deductible": 235000,
-        "annual_revenue": 108000000,
-        "inception_date": "2027-02-01",
-        "claims_last_5y": 1,
-        "claims_amount_last_5y": 360000,
-        "risk_factors": [
-          "no_quality_management"
-        ]
-      },
-      "pred": {},
-      "error": "unbalanced JSON object in output"
-    },
-    {
-      "gold": {
-        "insured_name": "Juniper Planning Consultants Pty Ltd",
-        "broker": "Gracechurch Partners",
-        "line_of_business": "professional_indemnity",
-        "territory": "South Africa",
-        "currency": "EUR",
-        "limit_requested": 4000000,
-        "deductible": 50000,
-        "annual_revenue": 216000000,
-        "inception_date": "2027-10-30",
-        "claims_last_5y": 1,
-        "claims_amount_last_5y": 340000,
-        "risk_factors": [
-          "us_exposure"
-        ]
-      },
-      "pred": {},
-      "error": "unbalanced JSON object in output"
-    },
-    {
-      "gold": {
-        "insured_name": "Stanmore Quantity Surveyors SA",
+        "insured_name": "Calder IT Consultancy Ltd",
         "broker": "Lime Street Placements",
         "line_of_business": "professional_indemnity",
-        "territory": "Switzerland",
-        "currency": "EUR",
-        "limit_requested": 13000000,
-        "deductible": 140000,
-        "annual_revenue": 182000000,
-        "inception_date": "2027-04-13",
-        "claims_last_5y": 3,
-        "claims_amount_last_5y": 640000,
-        "risk_factors": [
-          "no_quality_management",
-          "prior_regulatory_action",
-          "us_exposure"
-        ]
+        "territory": "Poland",
+        "currency": "GBP",
+        "limit_requested": 2000000,
+        "deductible": 185000,
+        "annual_revenue": 118000000,
+        "inception_date": "2027-02-21",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": []
       },
-      "pred": {},
-      "error": "unbalanced JSON object in output"
+      "pred": {
+        "insured_name": "Calder Consultancy Ltd",
+        "broker": "Lime Street Placements",
+        "line_of_business": "professional_indemnity",
+        "territory": "Poland",
+        "currency": "GBP",
+        "limit_requested": 2000000,
+        "deductible": 185000,
+        "annual_revenue": 118000000,
+        "inception_date": "2027-02-21",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": []
+      },
+      "error": null,
+      "raw": "{\"insured_name\":\"Calder Consultancy Ltd\",\"broker\":\"Lime Street Placements\",\"line_of_business\":\"professional_indemnity\",\"territory\":\"Poland\",\"currency\":\"GBP\",\"limit_requested\":2000000,\"deductible\":185000,\"annual_revenue\":118000000,\"inception_date\":\"2027-02-21\",\"claims_last_5y\":0,\"claims_amount_last_5y\":0,\"risk_factors\":[]}"
     },
     {
       "gold": {
-        "insured_name": "Alder Planning Consultants AB",
-        "broker": "Fenchurch Avenue Wholesale",
+        "insured_name": "Tidewater Cloud Systems Ltd",
+        "broker": "Old Broad Street Risk",
+        "line_of_business": "cyber",
+        "territory": "Switzerland",
+        "currency": "GBP",
+        "limit_requested": 6500000,
+        "deductible": 230000,
+        "annual_revenue": 153000000,
+        "inception_date": "2027-06-03",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "no_mfa",
+          "prior_ransomware"
+        ]
+      },
+      "pred": {
+        "insured_name": "Tidewater Cloud Systems Ltd",
+        "broker": "Old Broad Street Risk",
+        "line_of_business": "cyber",
+        "territory": "Switzerland",
+        "currency": "GBP",
+        "limit_requested": 6500000,
+        "deductible": 230000,
+        "annual_revenue": 153000000,
+        "inception_date": "2027-06-03",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "no_mfa",
+          "prior_ransomware"
+        ]
+      },
+      "error": null,
+      "raw": "{\"insured_name\": \"Tidewater Cloud Systems Ltd\", \"broker\": \"Old Broad Street Risk\", \"line_of_business\": \"cyber\", \"territory\": \"Switzerland\", \"currency\": \"GBP\", \"limit_requested\": 6500000, \"deductible\": 230000, \"annual_revenue\": 153000000, \"inception_date\": \"2027-06-03\", \"claims_last_5y\": 1, \"claims_amount_last_5y\": 0, \"risk_factors\": [\"no_mfa\", \"prior_ransomware\"]}"
+    },
+    {
+      "gold": {
+        "insured_name": "Juniper Fintech SA",
+        "broker": "Old Broad Street Risk",
+        "line_of_business": "cyber",
+        "territory": "Spain",
+        "currency": "EUR",
+        "limit_requested": 19000000,
+        "deductible": 230000,
+        "annual_revenue": 240000000,
+        "inception_date": "2027-04-13",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "no_mfa",
+          "prior_ransomware"
+        ]
+      },
+      "pred": {
+        "insured_name": "Juniper Fintech SA",
+        "broker": "Old Broad Street Risk",
+        "line_of_business": "cyber",
+        "territory": "Spain",
+        "currency": "EUR",
+        "limit_requested": 19000000,
+        "deductible": 230000,
+        "annual_revenue": 240000000,
+        "inception_date": "2027-04-13",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "no_mfa",
+          "prior_ransomware"
+        ]
+      },
+      "error": null,
+      "raw": "{\"insured_name\": \"Juniper Fintech SA\", \"broker\": \"Old Broad Street Risk\", \"line_of_business\": \"cyber\", \"territory\": \"Spain\", \"currency\": \"EUR\", \"limit_requested\": 19000000, \"deductible\": 230000, \"annual_revenue\": 240000000, \"inception_date\": \"2027-04-13\", \"claims_last_5y\": 1, \"claims_amount_last_5y\": 0, \"risk_factors\": [\"no_mfa\", \"prior_ransomware\"]}"
+    },
+    {
+      "gold": {
+        "insured_name": "Juniper E-commerce SA",
+        "broker": "Old Broad Street Risk",
+        "line_of_business": "cyber",
+        "territory": "Denmark",
+        "currency": "EUR",
+        "limit_requested": 13500000,
+        "deductible": 145000,
+        "annual_revenue": 121000000,
+        "inception_date": "2027-09-05",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 355000,
+        "risk_factors": [
+          "large_pii_volume",
+          "no_mfa",
+          "unpatched_systems"
+        ]
+      },
+      "pred": {
+        "insured_name": "Juniper E-Commerce SA",
+        "broker": "Ines, Old Broad Street Risk",
+        "line_of_business": "cyber",
+        "territory": "Denmark",
+        "currency": "EUR",
+        "limit_requested": 13500000,
+        "deductible": 145000,
+        "annual_revenue": 121000000,
+        "inception_date": "2027-09-05",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 355000,
+        "risk_factors": [
+          "large_pii_volume",
+          "no_mfa",
+          "unpatched_systems"
+        ]
+      },
+      "error": null,
+      "raw": "{\"insured_name\": \"Juniper E-Commerce SA\", \"broker\": \"Ines, Old Broad Street Risk\", \"line_of_business\": \"cyber\", \"territory\": \"Denmark\", \"currency\": \"EUR\", \"limit_requested\": 13500000, \"deductible\": 145000, \"annual_revenue\": 121000000, \"inception_date\": \"2027-09-05\", \"claims_last_5y\": 2, \"claims_amount_last_5y\": 355000, \"risk_factors\": [\"large_pii_volume\", \"no_mfa\", \"unpatched_systems\"]}"
+    },
+    {
+      "gold": {
+        "insured_name": "Tidewater IT Consultancy Pty Ltd",
+        "broker": "Mincing Lane Brokers",
         "line_of_business": "professional_indemnity",
-        "territory": "South Africa",
-        "currency": "USD",
-        "limit_requested": 9500000,
-        "deductible": 30000,
-        "annual_revenue": 126000000,
-        "inception_date": "2027-04-17",
+        "territory": "Norway",
+        "currency": "GBP",
+        "limit_requested": 1500000,
+        "deductible": 225000,
+        "annual_revenue": 27000000,
+        "inception_date": "2027-02-12",
         "claims_last_5y": 0,
         "claims_amount_last_5y": 0,
         "risk_factors": [
           "no_quality_management"
         ]
       },
-      "pred": {},
-      "error": "unbalanced JSON object in output"
-    },
-    {
-      "gold": {
-        "insured_name": "Juniper Student Housing SA",
-        "broker": "Fenchurch Avenue Wholesale",
-        "line_of_business": "property",
-        "territory": "South Africa",
-        "currency": "USD",
-        "limit_requested": 20000000,
-        "deductible": 120000,
-        "annual_revenue": 354000000,
-        "inception_date": "2027-08-30",
+      "pred": {
+        "insured_name": "Tidewater IT Consultancy Pty Ltd",
+        "broker": "Freya, Mincing Lane Brokers",
+        "line_of_business": "professional_indemnity",
+        "territory": "Norway",
+        "currency": "GBP",
+        "limit_requested": 1500000,
+        "deductible": 225000,
+        "annual_revenue": 27000000,
+        "inception_date": "2027-02-12",
         "claims_last_5y": 0,
         "claims_amount_last_5y": 0,
         "risk_factors": [
-          "flood_zone",
-          "vacant_premises"
+          "no_quality_management"
         ]
       },
-      "pred": {},
-      "error": "unbalanced JSON object in output"
+      "error": null,
+      "raw": "```json\n{\"insured_name\": \"Tidewater IT Consultancy Pty Ltd\", \"broker\": \"Freya, Mincing Lane Brokers\", \"line_of_business\": \"professional_indemnity\", \"territory\": \"Norway\", \"currency\": \"GBP\", \"limit_requested\": 1500000, \"deductible\": 225000, \"annual_revenue\": 27000000, \"inception_date\": \"2027-02-12\", \"claims_last_5y\": 0, \"claims_amount_last_5y\": 0, \"risk_factors\": [\"no_quality_management\"]}\n```"
     }
   ],
   "label": "Haiku 5.5 zero-shot"

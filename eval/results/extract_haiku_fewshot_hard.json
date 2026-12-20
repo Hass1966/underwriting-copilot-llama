@@ -1,97 +1,97 @@
 {
   "model": "anthropic:claude-haiku-5-5 fewshot=3",
   "n": 300,
-  "json_valid": 0.66,
-  "schema_valid": 0.66,
-  "all_fields_exact": 0.66,
+  "json_valid": 1.0,
+  "schema_valid": 1.0,
+  "all_fields_exact": 0.977,
   "field_accuracy": {
-    "insured_name": 0.66,
-    "broker": 0.66,
-    "line_of_business": 0.66,
-    "territory": 0.66,
-    "currency": 0.66,
-    "limit_requested": 0.66,
-    "deductible": 0.66,
-    "annual_revenue": 0.66,
-    "inception_date": 0.66,
-    "claims_last_5y": 0.66,
-    "claims_amount_last_5y": 0.66
+    "insured_name": 1.0,
+    "broker": 1.0,
+    "line_of_business": 1.0,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 1.0,
+    "deductible": 1.0,
+    "annual_revenue": 1.0,
+    "inception_date": 1.0,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 1.0
   },
   "risk_factor_precision": 1.0,
-  "risk_factor_recall": 0.472,
-  "risk_factor_f1": 0.641,
-  "decision_accuracy_end_to_end": 0.66,
+  "risk_factor_recall": 0.98,
+  "risk_factor_f1": 0.99,
+  "decision_accuracy_end_to_end": 1.0,
   "decision_accuracy_ci95": [
-    0.605,
-    0.711
+    0.987,
+    1.0
   ],
   "all_fields_exact_ci95": [
-    0.605,
-    0.711
+    0.953,
+    0.989
   ],
   "decision_accuracy_by_tag": {
     "distractor": {
-      "accuracy": 0.626,
+      "accuracy": 1.0,
       "n": 131,
       "ci95": [
-        0.541,
-        0.704
+        0.972,
+        1.0
       ]
     },
     "hard_negative": {
-      "accuracy": 0.601,
+      "accuracy": 1.0,
       "n": 178,
       "ci95": [
-        0.528,
-        0.67
+        0.979,
+        1.0
       ]
     },
     "narrative": {
-      "accuracy": 0.674,
+      "accuracy": 1.0,
       "n": 89,
       "ci95": [
-        0.571,
-        0.763
+        0.959,
+        1.0
       ]
     },
     "reply_chain": {
-      "accuracy": 0.61,
+      "accuracy": 1.0,
       "n": 59,
       "ci95": [
-        0.483,
-        0.724
+        0.939,
+        1.0
       ]
     },
     "table": {
-      "accuracy": 0.7,
+      "accuracy": 1.0,
       "n": 80,
       "ci95": [
-        0.592,
-        0.789
+        0.954,
+        1.0
       ]
     },
     "texting": {
-      "accuracy": 0.639,
+      "accuracy": 1.0,
       "n": 72,
       "ci95": [
-        0.524,
-        0.74
+        0.949,
+        1.0
       ]
     },
     "unseen_wording": {
-      "accuracy": 0.66,
+      "accuracy": 1.0,
       "n": 300,
       "ci95": [
-        0.605,
-        0.711
+        0.987,
+        1.0
       ]
     }
   },
-  "latency_mean_s": 1.88,
-  "latency_p95_s": 2.21,
+  "latency_mean_s": 1.97,
+  "latency_p95_s": 2.65,
   "tokens_in_per_call": 1758,
-  "tokens_out_per_call": 360,
-  "cost_usd_per_1k_calls": 0.3557,
+  "tokens_out_per_call": 382,
+  "cost_usd_per_1k_calls": 0.3666,
   "test_set": "test_hard_gold.jsonl",
   "environment": {
     "chip": "Apple M2 Max",
@@ -101,108 +101,194 @@
   "sample_failures": [
     {
       "gold": {
-        "insured_name": "Ingram Design Partners AG",
-        "broker": "Old Broad Street Risk",
-        "line_of_business": "professional_indemnity",
+        "insured_name": "Rookwood Wholesale SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "marine_cargo",
         "territory": "Spain",
         "currency": "USD",
-        "limit_requested": 14000000,
-        "deductible": 235000,
-        "annual_revenue": 108000000,
-        "inception_date": "2027-02-01",
-        "claims_last_5y": 1,
-        "claims_amount_last_5y": 360000,
+        "limit_requested": 8000000,
+        "deductible": 200000,
+        "annual_revenue": 193000000,
+        "inception_date": "2027-03-16",
+        "claims_last_5y": 5,
+        "claims_amount_last_5y": 1630000,
         "risk_factors": [
-          "no_quality_management"
+          "high_value_electronics",
+          "sanctioned_destination"
         ]
       },
-      "pred": {},
-      "error": "unbalanced JSON object in output"
-    },
-    {
-      "gold": {
-        "insured_name": "Stanmore Quantity Surveyors SA",
-        "broker": "Lime Street Placements",
-        "line_of_business": "professional_indemnity",
-        "territory": "Switzerland",
-        "currency": "EUR",
-        "limit_requested": 13000000,
-        "deductible": 140000,
-        "annual_revenue": 182000000,
-        "inception_date": "2027-04-13",
-        "claims_last_5y": 3,
-        "claims_amount_last_5y": 640000,
-        "risk_factors": [
-          "no_quality_management",
-          "prior_regulatory_action",
-          "us_exposure"
-        ]
-      },
-      "pred": {},
-      "error": "unbalanced JSON object in output"
-    },
-    {
-      "gold": {
-        "insured_name": "Juniper Student Housing SA",
-        "broker": "Fenchurch Avenue Wholesale",
-        "line_of_business": "property",
-        "territory": "South Africa",
+      "pred": {
+        "insured_name": "Rookwood Wholesale SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "marine_cargo",
+        "territory": "Spain",
         "currency": "USD",
-        "limit_requested": 20000000,
-        "deductible": 120000,
-        "annual_revenue": 354000000,
-        "inception_date": "2027-08-30",
+        "limit_requested": 8000000,
+        "deductible": 200000,
+        "annual_revenue": 193000000,
+        "inception_date": "2027-03-16",
+        "claims_last_5y": 5,
+        "claims_amount_last_5y": 1630000,
+        "risk_factors": [
+          "sanctioned_destination"
+        ]
+      },
+      "error": null,
+      "raw": "{\"insured_name\": \"Rookwood Wholesale SAS\", \"broker\": \"Gracechurch Partners\", \"line_of_business\": \"marine_cargo\", \"territory\": \"Spain\", \"currency\": \"USD\", \"limit_requested\": 8000000, \"deductible\": 200000, \"annual_revenue\": 193000000, \"inception_date\": \"2027-03-16\", \"claims_last_5y\": 5, \"claims_amount_last_5y\": 1630000, \"risk_factors\": [\"sanctioned_destination\"]}"
+    },
+    {
+      "gold": {
+        "insured_name": "Wexford Forwarding Ltd",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "marine_cargo",
+        "territory": "Switzerland",
+        "currency": "USD",
+        "limit_requested": 3000000,
+        "deductible": 65000,
+        "annual_revenue": 232000000,
+        "inception_date": "2027-05-05",
         "claims_last_5y": 0,
         "claims_amount_last_5y": 0,
         "risk_factors": [
-          "flood_zone",
-          "vacant_premises"
+          "high_value_electronics",
+          "red_sea_transit"
         ]
       },
-      "pred": {},
-      "error": "unbalanced JSON object in output"
-    },
-    {
-      "gold": {
-        "insured_name": "Stanmore Logistics Parks AG",
-        "broker": "Mincing Lane Brokers",
-        "line_of_business": "property",
-        "territory": "Denmark",
+      "pred": {
+        "insured_name": "Wexford Forwarding Ltd",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "marine_cargo",
+        "territory": "Switzerland",
         "currency": "USD",
-        "limit_requested": 5500000,
-        "deductible": 30000,
-        "annual_revenue": 191000000,
-        "inception_date": "2027-05-11",
-        "claims_last_5y": 2,
-        "claims_amount_last_5y": 1000000,
+        "limit_requested": 3000000,
+        "deductible": 65000,
+        "annual_revenue": 232000000,
+        "inception_date": "2027-05-05",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
         "risk_factors": [
-          "timber_frame",
-          "vacant_premises"
+          "red_sea_transit"
         ]
       },
-      "pred": {},
-      "error": "unbalanced JSON object in output"
+      "error": null,
+      "raw": "{\"insured_name\": \"Wexford Forwarding Ltd\", \"broker\": \"Gracechurch Partners\", \"line_of_business\": \"marine_cargo\", \"territory\": \"Switzerland\", \"currency\": \"USD\", \"limit_requested\": 3000000, \"deductible\": 65000, \"annual_revenue\": 232000000, \"inception_date\": \"2027-05-05\", \"claims_last_5y\": 0, \"claims_amount_last_5y\": 0, \"risk_factors\": [\"red_sea_transit\"]}"
     },
     {
       "gold": {
-        "insured_name": "Juniper E-commerce AB",
-        "broker": "Mincing Lane Brokers",
-        "line_of_business": "cyber",
-        "territory": "Norway",
+        "insured_name": "Hollis Commodities AB",
+        "broker": "Lime Street Placements",
+        "line_of_business": "marine_cargo",
+        "territory": "Spain",
+        "currency": "GBP",
+        "limit_requested": 22000000,
+        "deductible": 215000,
+        "annual_revenue": 166000000,
+        "inception_date": "2027-10-30",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "high_value_electronics",
+          "red_sea_transit",
+          "sanctioned_destination",
+          "temperature_sensitive"
+        ]
+      },
+      "pred": {
+        "insured_name": "Hollis Commodities AB",
+        "broker": "Lime Street Placements",
+        "line_of_business": "marine_cargo",
+        "territory": "Spain",
+        "currency": "GBP",
+        "limit_requested": 22000000,
+        "deductible": 215000,
+        "annual_revenue": 166000000,
+        "inception_date": "2027-10-30",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "red_sea_transit",
+          "sanctioned_destination",
+          "temperature_sensitive"
+        ]
+      },
+      "error": null,
+      "raw": "{\"insured_name\": \"Hollis Commodities AB\", \"broker\": \"Lime Street Placements\", \"line_of_business\": \"marine_cargo\", \"territory\": \"Spain\", \"currency\": \"GBP\", \"limit_requested\": 22000000, \"deductible\": 215000, \"annual_revenue\": 166000000, \"inception_date\": \"2027-10-30\", \"claims_last_5y\": 0, \"claims_amount_last_5y\": 0, \"risk_factors\": [\"red_sea_transit\", \"sanctioned_destination\", \"temperature_sensitive\"]}"
+    },
+    {
+      "gold": {
+        "insured_name": "Calder Wholesale Pty Ltd",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "marine_cargo",
+        "territory": "South Africa",
         "currency": "USD",
-        "limit_requested": 2000000,
-        "deductible": 35000,
-        "annual_revenue": 363000000,
+        "limit_requested": 10500000,
+        "deductible": 135000,
+        "annual_revenue": 127000000,
         "inception_date": "2027-02-20",
-        "claims_last_5y": 1,
-        "claims_amount_last_5y": 565000,
+        "claims_last_5y": 5,
+        "claims_amount_last_5y": 1600000,
         "risk_factors": [
-          "prior_ransomware",
-          "unpatched_systems"
+          "high_value_electronics",
+          "temperature_sensitive"
         ]
       },
-      "pred": {},
-      "error": "unbalanced JSON object in output"
+      "pred": {
+        "insured_name": "Calder Wholesale Pty Ltd",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "marine_cargo",
+        "territory": "South Africa",
+        "currency": "USD",
+        "limit_requested": 10500000,
+        "deductible": 135000,
+        "annual_revenue": 127000000,
+        "inception_date": "2027-02-20",
+        "claims_last_5y": 5,
+        "claims_amount_last_5y": 1600000,
+        "risk_factors": [
+          "temperature_sensitive"
+        ]
+      },
+      "error": null,
+      "raw": "{\"insured_name\": \"Calder Wholesale Pty Ltd\", \"broker\": \"Gracechurch Partners\", \"line_of_business\": \"marine_cargo\", \"territory\": \"South Africa\", \"currency\": \"USD\", \"limit_requested\": 10500000, \"deductible\": 135000, \"annual_revenue\": 127000000, \"inception_date\": \"2027-02-20\", \"claims_last_5y\": 5, \"claims_amount_last_5y\": 1600000, \"risk_factors\": [\"temperature_sensitive\"]}"
+    },
+    {
+      "gold": {
+        "insured_name": "Wexford Agri Exports AB",
+        "broker": "Mincing Lane Brokers",
+        "line_of_business": "marine_cargo",
+        "territory": "Belgium",
+        "currency": "USD",
+        "limit_requested": 20500000,
+        "deductible": 170000,
+        "annual_revenue": 126000000,
+        "inception_date": "2027-09-02",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 590000,
+        "risk_factors": [
+          "high_value_electronics",
+          "red_sea_transit",
+          "temperature_sensitive"
+        ]
+      },
+      "pred": {
+        "insured_name": "Wexford Agri Exports AB",
+        "broker": "Mincing Lane Brokers",
+        "line_of_business": "marine_cargo",
+        "territory": "Belgium",
+        "currency": "USD",
+        "limit_requested": 20500000,
+        "deductible": 170000,
+        "annual_revenue": 126000000,
+        "inception_date": "2027-09-02",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 590000,
+        "risk_factors": [
+          "red_sea_transit",
+          "temperature_sensitive"
+        ]
+      },
+      "error": null,
+      "raw": "{\"insured_name\": \"Wexford Agri Exports AB\", \"broker\": \"Mincing Lane Brokers\", \"line_of_business\": \"marine_cargo\", \"territory\": \"Belgium\", \"currency\": \"USD\", \"limit_requested\": 20500000, \"deductible\": 170000, \"annual_revenue\": 126000000, \"inception_date\": \"2027-09-02\", \"claims_last_5y\": 2, \"claims_amount_last_5y\": 590000, \"risk_factors\": [\"red_sea_transit\", \"temperature_sensitive\"]}"
     }
   ],
   "label": "Haiku 5.5 few-shot"

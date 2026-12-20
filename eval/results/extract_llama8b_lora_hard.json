@@ -1,0 +1,276 @@
+{
+  "model": "mlx:mlx-community/Meta-Llama-3.1-8B-Instruct-4bit+adapters_llama8b",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.973,
+  "all_fields_exact": 0.18,
+  "field_accuracy": {
+    "insured_name": 0.773,
+    "broker": 0.807,
+    "line_of_business": 1.0,
+    "territory": 0.813,
+    "currency": 1.0,
+    "limit_requested": 0.993,
+    "deductible": 0.993,
+    "annual_revenue": 0.96,
+    "inception_date": 0.893,
+    "claims_last_5y": 0.997,
+    "claims_amount_last_5y": 0.947
+  },
+  "risk_factor_precision": 0.616,
+  "risk_factor_recall": 0.626,
+  "risk_factor_f1": 0.621,
+  "decision_accuracy_end_to_end": 0.767,
+  "decision_accuracy_ci95": [
+    0.716,
+    0.811
+  ],
+  "all_fields_exact_ci95": [
+    0.141,
+    0.227
+  ],
+  "decision_accuracy_by_tag": {
+    "distractor": {
+      "accuracy": 0.718,
+      "n": 131,
+      "ci95": [
+        0.635,
+        0.788
+      ]
+    },
+    "hard_negative": {
+      "accuracy": 0.708,
+      "n": 178,
+      "ci95": [
+        0.637,
+        0.77
+      ]
+    },
+    "narrative": {
+      "accuracy": 0.787,
+      "n": 89,
+      "ci95": [
+        0.69,
+        0.859
+      ]
+    },
+    "reply_chain": {
+      "accuracy": 0.695,
+      "n": 59,
+      "ci95": [
+        0.569,
+        0.797
+      ]
+    },
+    "table": {
+      "accuracy": 0.775,
+      "n": 80,
+      "ci95": [
+        0.672,
+        0.853
+      ]
+    },
+    "texting": {
+      "accuracy": 0.792,
+      "n": 72,
+      "ci95": [
+        0.684,
+        0.869
+      ]
+    },
+    "unseen_wording": {
+      "accuracy": 0.767,
+      "n": 300,
+      "ci95": [
+        0.716,
+        0.811
+      ]
+    }
+  },
+  "latency_mean_s": 3.02,
+  "latency_p95_s": 3.27,
+  "tokens_in_per_call": 427,
+  "tokens_out_per_call": 120,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "sample_failures": [
+    {
+      "gold": {
+        "insured_name": "Ingram Design Partners AG",
+        "broker": "Old Broad Street Risk",
+        "line_of_business": "professional_indemnity",
+        "territory": "Spain",
+        "currency": "USD",
+        "limit_requested": 14000000,
+        "deductible": 235000,
+        "annual_revenue": 108000000,
+        "inception_date": "2027-02-01",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 360000,
+        "risk_factors": [
+          "no_quality_management"
+        ]
+      },
+      "pred": {
+        "insured_name": "In Ingram Design Partners AG",
+        "broker": "Old Broad Street Risk",
+        "line_of_business": "professional_indemnity",
+        "territory": "Spain",
+        "currency": "USD",
+        "limit_requested": 14000000,
+        "deductible": 235000,
+        "annual_revenue": 108000000,
+        "inception_date": "2027-02-01",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 360000,
+        "risk_factors": [
+          "no_quality_management"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Calder Cloud Systems SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "cyber",
+        "territory": "Denmark",
+        "currency": "EUR",
+        "limit_requested": 16000000,
+        "deductible": 15000,
+        "annual_revenue": 75000000,
+        "inception_date": "2027-01-15",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "large_pii_volume",
+          "no_mfa"
+        ]
+      },
+      "pred": {
+        "insured_name": "Calder Cloud Systems SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "cyber",
+        "territory": "Den Denmark",
+        "currency": "EUR",
+        "limit_requested": 16000000,
+        "deductible": 15000,
+        "annual_revenue": 75000,
+        "inception_date": "2027-01-15",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "no_mfa"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Calder IT Consultancy SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "Japan",
+        "currency": "EUR",
+        "limit_requested": 7000000,
+        "deductible": 205000,
+        "annual_revenue": 360000000,
+        "inception_date": "2027-12-05",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 500000,
+        "risk_factors": []
+      },
+      "pred": {
+        "insured_name": "Calder IT Consultancy SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "Japan",
+        "currency": "EUR",
+        "limit_requested": 7000000,
+        "deductible": 205000,
+        "annual_revenue": 360000000,
+        "inception_date": "2027-12-05",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 500000,
+        "risk_factors": [
+          "no_quality_management"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Juniper Planning Consultants Pty Ltd",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "South Africa",
+        "currency": "EUR",
+        "limit_requested": 4000000,
+        "deductible": 50000,
+        "annual_revenue": 216000000,
+        "inception_date": "2027-10-30",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 340000,
+        "risk_factors": [
+          "us_exposure"
+        ]
+      },
+      "pred": {
+        "insured_name": "Juniper Planning Consultants Pty Ltd",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "South Africa",
+        "currency": "EUR",
+        "limit_requested": 4000000,
+        "deductible": 50000,
+        "annual_revenue": 216000000,
+        "inception_date": "2027-10-30",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 340000,
+        "risk_factors": [
+          "no_quality_management"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Falconbridge Analytics SAS",
+        "broker": "Old Broad Street Risk",
+        "line_of_business": "cyber",
+        "territory": "Poland",
+        "currency": "USD",
+        "limit_requested": 5000000,
+        "deductible": 180000,
+        "annual_revenue": 50000000,
+        "inception_date": "2027-10-07",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 740000,
+        "risk_factors": []
+      },
+      "pred": {
+        "insured_name": "Falconbridge Analytics SAS",
+        "broker": "Old Broad Street Risk",
+        "line_of_business": "cyber",
+        "territory": "Poland",
+        "currency": "USD",
+        "limit_requested": 5000000,
+        "deductible": 180000,
+        "annual_revenue": 50000000,
+        "inception_date": "2027-10-07",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 740000,
+        "risk_factors": [
+          "large_pii_volume"
+        ]
+      },
+      "error": null
+    }
+  ],
+  "label": "llama8b + LoRA"
+}

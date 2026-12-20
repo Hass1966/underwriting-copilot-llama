@@ -1,0 +1,228 @@
+{
+  "model": "mlx:mlx-community/Qwen2.5-3B-Instruct-4bit+adapters_qwen3b",
+  "n": 100,
+  "json_valid": 1.0,
+  "schema_valid": 1.0,
+  "all_fields_exact": 0.95,
+  "field_accuracy": {
+    "insured_name": 1.0,
+    "broker": 1.0,
+    "line_of_business": 1.0,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 1.0,
+    "deductible": 1.0,
+    "annual_revenue": 1.0,
+    "inception_date": 1.0,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 0.99
+  },
+  "risk_factor_precision": 0.988,
+  "risk_factor_recall": 0.965,
+  "risk_factor_f1": 0.976,
+  "decision_accuracy_end_to_end": 0.98,
+  "decision_accuracy_ci95": [
+    0.93,
+    0.994
+  ],
+  "all_fields_exact_ci95": [
+    0.888,
+    0.978
+  ],
+  "decision_accuracy_by_tag": {},
+  "latency_mean_s": 1.68,
+  "latency_p95_s": 1.77,
+  "tokens_in_per_call": 413,
+  "tokens_out_per_call": 137,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "sample_failures": [
+    {
+      "gold": {
+        "insured_name": "Portman Surveyors LLP",
+        "broker": "Aldgate Specialty Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "Ireland",
+        "currency": "GBP",
+        "limit_requested": 3750000,
+        "deductible": 40000,
+        "annual_revenue": 122000000,
+        "inception_date": "2027-11-28",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 370000,
+        "risk_factors": [
+          "us_exposure"
+        ]
+      },
+      "pred": {
+        "insured_name": "Portman Surveyors LLP",
+        "broker": "Aldgate Specialty Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "Ireland",
+        "currency": "GBP",
+        "limit_requested": 3750000,
+        "deductible": 40000,
+        "annual_revenue": 122000000,
+        "inception_date": "2027-11-28",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 370000,
+        "risk_factors": [
+          "prior_regulatory_action",
+          "us_exposure"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Larkspur Trading GmbH",
+        "broker": "Monument Broking",
+        "line_of_business": "marine_cargo",
+        "territory": "United Arab Emirates",
+        "currency": "USD",
+        "limit_requested": 10250000,
+        "deductible": 125000,
+        "annual_revenue": 28000000,
+        "inception_date": "2027-12-12",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 535000,
+        "risk_factors": [
+          "red_sea_transit",
+          "sanctioned_destination"
+        ]
+      },
+      "pred": {
+        "insured_name": "Larkspur Trading GmbH",
+        "broker": "Monument Broking",
+        "line_of_business": "marine_cargo",
+        "territory": "United Arab Emirates",
+        "currency": "USD",
+        "limit_requested": 10250000,
+        "deductible": 125000,
+        "annual_revenue": 28000000,
+        "inception_date": "2027-12-12",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 535000,
+        "risk_factors": [
+          "red_sea_transit"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Cobalt Advisory Limited",
+        "broker": "Aldgate Specialty Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "Australia",
+        "currency": "GBP",
+        "limit_requested": 5000000,
+        "deductible": 130000,
+        "annual_revenue": 54000000,
+        "inception_date": "2027-12-17",
+        "claims_last_5y": 4,
+        "claims_amount_last_5y": 1720000,
+        "risk_factors": [
+          "us_exposure"
+        ]
+      },
+      "pred": {
+        "insured_name": "Cobalt Advisory Limited",
+        "broker": "Aldgate Specialty Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "Australia",
+        "currency": "GBP",
+        "limit_requested": 5000000,
+        "deductible": 130000,
+        "annual_revenue": 54000000,
+        "inception_date": "2027-12-17",
+        "claims_last_5y": 4,
+        "claims_amount_last_5y": 172000,
+        "risk_factors": [
+          "us_exposure"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Northgate Shipping BV",
+        "broker": "Minories Wholesale",
+        "line_of_business": "marine_cargo",
+        "territory": "Australia",
+        "currency": "GBP",
+        "limit_requested": 10500000,
+        "deductible": 105000,
+        "annual_revenue": 341000000,
+        "inception_date": "2027-10-08",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "red_sea_transit",
+          "temperature_sensitive"
+        ]
+      },
+      "pred": {
+        "insured_name": "Northgate Shipping BV",
+        "broker": "Minories Wholesale",
+        "line_of_business": "marine_cargo",
+        "territory": "Australia",
+        "currency": "GBP",
+        "limit_requested": 10500000,
+        "deductible": 105000,
+        "annual_revenue": 341000000,
+        "inception_date": "2027-10-08",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "temperature_sensitive"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Larkspur Logistics BV",
+        "broker": "Cornhill Specialty",
+        "line_of_business": "marine_cargo",
+        "territory": "United Arab Emirates",
+        "currency": "EUR",
+        "limit_requested": 9250000,
+        "deductible": 110000,
+        "annual_revenue": 271000000,
+        "inception_date": "2027-07-08",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "red_sea_transit",
+          "sanctioned_destination",
+          "temperature_sensitive"
+        ]
+      },
+      "pred": {
+        "insured_name": "Larkspur Logistics BV",
+        "broker": "Cornhill Specialty",
+        "line_of_business": "marine_cargo",
+        "territory": "United Arab Emirates",
+        "currency": "EUR",
+        "limit_requested": 9250000,
+        "deductible": 110000,
+        "annual_revenue": 271000000,
+        "inception_date": "2027-07-08",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "sanctioned_destination",
+          "temperature_sensitive"
+        ]
+      },
+      "error": null
+    }
+  ],
+  "label": "qwen3b + LoRA"
+}

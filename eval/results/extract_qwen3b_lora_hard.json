@@ -1,0 +1,281 @@
+{
+  "model": "mlx:mlx-community/Qwen2.5-3B-Instruct-4bit+adapters_qwen3b",
+  "n": 300,
+  "json_valid": 0.993,
+  "schema_valid": 0.73,
+  "all_fields_exact": 0.517,
+  "field_accuracy": {
+    "insured_name": 0.927,
+    "broker": 0.943,
+    "line_of_business": 0.927,
+    "territory": 0.987,
+    "currency": 0.993,
+    "limit_requested": 0.97,
+    "deductible": 0.993,
+    "annual_revenue": 0.993,
+    "inception_date": 0.953,
+    "claims_last_5y": 0.987,
+    "claims_amount_last_5y": 0.993
+  },
+  "risk_factor_precision": 0.694,
+  "risk_factor_recall": 0.683,
+  "risk_factor_f1": 0.688,
+  "decision_accuracy_end_to_end": 0.693,
+  "decision_accuracy_ci95": [
+    0.639,
+    0.743
+  ],
+  "all_fields_exact_ci95": [
+    0.46,
+    0.573
+  ],
+  "decision_accuracy_by_tag": {
+    "distractor": {
+      "accuracy": 0.664,
+      "n": 131,
+      "ci95": [
+        0.58,
+        0.739
+      ]
+    },
+    "hard_negative": {
+      "accuracy": 0.68,
+      "n": 178,
+      "ci95": [
+        0.608,
+        0.744
+      ]
+    },
+    "narrative": {
+      "accuracy": 0.753,
+      "n": 89,
+      "ci95": [
+        0.654,
+        0.831
+      ]
+    },
+    "reply_chain": {
+      "accuracy": 0.627,
+      "n": 59,
+      "ci95": [
+        0.5,
+        0.739
+      ]
+    },
+    "table": {
+      "accuracy": 0.637,
+      "n": 80,
+      "ci95": [
+        0.528,
+        0.734
+      ]
+    },
+    "texting": {
+      "accuracy": 0.736,
+      "n": 72,
+      "ci95": [
+        0.624,
+        0.824
+      ]
+    },
+    "unseen_wording": {
+      "accuracy": 0.693,
+      "n": 300,
+      "ci95": [
+        0.639,
+        0.743
+      ]
+    }
+  },
+  "latency_mean_s": 1.73,
+  "latency_p95_s": 1.83,
+  "tokens_in_per_call": 425,
+  "tokens_out_per_call": 142,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "sample_failures": [
+    {
+      "gold": {
+        "insured_name": "Calder Cloud Systems SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "cyber",
+        "territory": "Denmark",
+        "currency": "EUR",
+        "limit_requested": 16000000,
+        "deductible": 15000,
+        "annual_revenue": 75000000,
+        "inception_date": "2027-01-15",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "large_pii_volume",
+          "no_mfa"
+        ]
+      },
+      "pred": {
+        "insured_name": "Calder Cloud Systems SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "cyber",
+        "territory": "Denmark",
+        "currency": "EUR",
+        "limit_requested": 16000000,
+        "deductible": 15000,
+        "annual_revenue": 75000000,
+        "inception_date": "2027-01-15",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "large_pii_volume"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Juniper Planning Consultants Pty Ltd",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "South Africa",
+        "currency": "EUR",
+        "limit_requested": 4000000,
+        "deductible": 50000,
+        "annual_revenue": 216000000,
+        "inception_date": "2027-10-30",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 340000,
+        "risk_factors": [
+          "us_exposure"
+        ]
+      },
+      "pred": {
+        "insured_name": "Juniper Planning Consultants Pty Ltd",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "South Africa",
+        "currency": "EUR",
+        "limit_requested": 4000000,
+        "deductible": 50000,
+        "annual_revenue": 216000000,
+        "inception_date": "2027-10-30",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 340000,
+        "risk_factors": [
+          "unpatched_systems",
+          "high_value_electronics",
+          "Texas"
+        ]
+      },
+      "error": "1 validation error for Submission\nrisk_factors\n  Value error, unknown risk factors ['Texas']; allowed: ['flood_zone', 'high_value_electronics', 'large_pii_volume', 'no_mfa', 'no_quality_management', 'prior_ransomware', 'prior_regulatory_action', 'red_sea_transit', 'sanctioned_destination', 'temperature_sensitive', 'timber_frame', 'unpatched_systems', 'unsprinklered', 'us_exposure', 'vacant_premises'] [type=value_error, input_value=['unpatched_systems', 'hi...e_electronics', 'Texas'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+    },
+    {
+      "gold": {
+        "insured_name": "Falconbridge Analytics SAS",
+        "broker": "Old Broad Street Risk",
+        "line_of_business": "cyber",
+        "territory": "Poland",
+        "currency": "USD",
+        "limit_requested": 5000000,
+        "deductible": 180000,
+        "annual_revenue": 50000000,
+        "inception_date": "2027-10-07",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 740000,
+        "risk_factors": []
+      },
+      "pred": {
+        "insured_name": "Grace at Old Broad Street Risk",
+        "broker": "falconbridge analytics sas",
+        "line_of_business": "cyber",
+        "territory": "Poland",
+        "currency": "USD",
+        "limit_requested": 5000000,
+        "deductible": 180000,
+        "annual_revenue": 50000000,
+        "inception_date": "2027-10-07",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 740000,
+        "risk_factors": []
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Juniper Student Housing SA",
+        "broker": "Fenchurch Avenue Wholesale",
+        "line_of_business": "property",
+        "territory": "South Africa",
+        "currency": "USD",
+        "limit_requested": 20000000,
+        "deductible": 120000,
+        "annual_revenue": 354000000,
+        "inception_date": "2027-08-30",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "flood_zone",
+          "vacant_premises"
+        ]
+      },
+      "pred": {
+        "insured_name": "Juniper Student Housing SA",
+        "broker": "Fenchurch Avenue Wholesale",
+        "line_of_business": "property",
+        "territory": "South Africa",
+        "currency": "USD",
+        "limit_requested": 20000000,
+        "deductible": 120000,
+        "annual_revenue": 354000000,
+        "inception_date": "2027-08-30",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "high_flood_zone",
+          "vacant_premises"
+        ]
+      },
+      "error": "1 validation error for Submission\nrisk_factors\n  Value error, unknown risk factors ['high_flood_zone']; allowed: ['flood_zone', 'high_value_electronics', 'large_pii_volume', 'no_mfa', 'no_quality_management', 'prior_ransomware', 'prior_regulatory_action', 'red_sea_transit', 'sanctioned_destination', 'temperature_sensitive', 'timber_frame', 'unpatched_systems', 'unsprinklered', 'us_exposure', 'vacant_premises'] [type=value_error, input_value=['high_flood_zone', 'vacant_premises'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+    },
+    {
+      "gold": {
+        "insured_name": "Stanmore Logistics Parks AG",
+        "broker": "Mincing Lane Brokers",
+        "line_of_business": "property",
+        "territory": "Denmark",
+        "currency": "USD",
+        "limit_requested": 5500000,
+        "deductible": 30000,
+        "annual_revenue": 191000000,
+        "inception_date": "2027-05-11",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 1000000,
+        "risk_factors": [
+          "timber_frame",
+          "vacant_premises"
+        ]
+      },
+      "pred": {
+        "insured_name": "Stanmore Logistics Parks AG",
+        "broker": "Mincing Lane Brokers",
+        "line_of_business": "property",
+        "territory": "Denmark",
+        "currency": "USD",
+        "limit_requested": 5500000,
+        "deductible": 30000,
+        "annual_revenue": 191000000,
+        "inception_date": "2027-05-11",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 1000000,
+        "risk_factors": [
+          "unoccupied_premises"
+        ]
+      },
+      "error": "1 validation error for Submission\nrisk_factors\n  Value error, unknown risk factors ['unoccupied_premises']; allowed: ['flood_zone', 'high_value_electronics', 'large_pii_volume', 'no_mfa', 'no_quality_management', 'prior_ransomware', 'prior_regulatory_action', 'red_sea_transit', 'sanctioned_destination', 'temperature_sensitive', 'timber_frame', 'unpatched_systems', 'unsprinklered', 'us_exposure', 'vacant_premises'] [type=value_error, input_value=['unoccupied_premises'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+    }
+  ],
+  "label": "qwen3b + LoRA"
+}

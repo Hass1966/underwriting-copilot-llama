@@ -1,0 +1,222 @@
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit+adapters_llama3b",
+  "n": 100,
+  "json_valid": 1.0,
+  "schema_valid": 1.0,
+  "all_fields_exact": 0.91,
+  "field_accuracy": {
+    "insured_name": 1.0,
+    "broker": 1.0,
+    "line_of_business": 1.0,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 1.0,
+    "deductible": 0.99,
+    "annual_revenue": 1.0,
+    "inception_date": 1.0,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 1.0
+  },
+  "risk_factor_precision": 1.0,
+  "risk_factor_recall": 0.894,
+  "risk_factor_f1": 0.944,
+  "decision_accuracy_end_to_end": 0.99,
+  "decision_accuracy_ci95": [
+    0.946,
+    0.998
+  ],
+  "all_fields_exact_ci95": [
+    0.838,
+    0.952
+  ],
+  "decision_accuracy_by_tag": {},
+  "latency_mean_s": 1.47,
+  "latency_p95_s": 1.55,
+  "tokens_in_per_call": 416,
+  "tokens_out_per_call": 118,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "sample_failures": [
+    {
+      "gold": {
+        "insured_name": "Harbourline Engineers Group Ltd",
+        "broker": "Monument Broking",
+        "line_of_business": "professional_indemnity",
+        "territory": "United Arab Emirates",
+        "currency": "GBP",
+        "limit_requested": 7250000,
+        "deductible": 215000,
+        "annual_revenue": 32000000,
+        "inception_date": "2027-03-11",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 260000,
+        "risk_factors": [
+          "no_quality_management"
+        ]
+      },
+      "pred": {
+        "insured_name": "Harbourline Engineers Group Ltd",
+        "broker": "Monument Broking",
+        "line_of_business": "professional_indemnity",
+        "territory": "United Arab Emirates",
+        "currency": "GBP",
+        "limit_requested": 7250000,
+        "deductible": 215000,
+        "annual_revenue": 32000000,
+        "inception_date": "2027-03-11",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 260000,
+        "risk_factors": []
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Saltmarsh Logistics BV",
+        "broker": "Fenchurch Risk Brokers",
+        "line_of_business": "marine_cargo",
+        "territory": "Netherlands",
+        "currency": "GBP",
+        "limit_requested": 6000000,
+        "deductible": 205000,
+        "annual_revenue": 45000000,
+        "inception_date": "2027-02-18",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 975000,
+        "risk_factors": [
+          "red_sea_transit"
+        ]
+      },
+      "pred": {
+        "insured_name": "Saltmarsh Logistics BV",
+        "broker": "Fenchurch Risk Brokers",
+        "line_of_business": "marine_cargo",
+        "territory": "Netherlands",
+        "currency": "GBP",
+        "limit_requested": 6000000,
+        "deductible": 45000,
+        "annual_revenue": 45000000,
+        "inception_date": "2027-02-18",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 975000,
+        "risk_factors": [
+          "red_sea_transit"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Corrigan Consulting GmbH",
+        "broker": "Fenchurch Risk Brokers",
+        "line_of_business": "professional_indemnity",
+        "territory": "United Arab Emirates",
+        "currency": "EUR",
+        "limit_requested": 6250000,
+        "deductible": 15000,
+        "annual_revenue": 343000000,
+        "inception_date": "2027-10-04",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "no_quality_management"
+        ]
+      },
+      "pred": {
+        "insured_name": "Corrigan Consulting GmbH",
+        "broker": "Fenchurch Risk Brokers",
+        "line_of_business": "professional_indemnity",
+        "territory": "United Arab Emirates",
+        "currency": "EUR",
+        "limit_requested": 6250000,
+        "deductible": 15000,
+        "annual_revenue": 343000000,
+        "inception_date": "2027-10-04",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": []
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Granite Shipping GmbH",
+        "broker": "Eastcheap Insurance Brokers",
+        "line_of_business": "marine_cargo",
+        "territory": "Netherlands",
+        "currency": "USD",
+        "limit_requested": 1000000,
+        "deductible": 165000,
+        "annual_revenue": 374000000,
+        "inception_date": "2027-02-16",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 270000,
+        "risk_factors": [
+          "high_value_electronics",
+          "red_sea_transit",
+          "temperature_sensitive"
+        ]
+      },
+      "pred": {
+        "insured_name": "Granite Shipping GmbH",
+        "broker": "Eastcheap Insurance Brokers",
+        "line_of_business": "marine_cargo",
+        "territory": "Netherlands",
+        "currency": "USD",
+        "limit_requested": 1000000,
+        "deductible": 165000,
+        "annual_revenue": 374000000,
+        "inception_date": "2027-02-16",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 270000,
+        "risk_factors": [
+          "high_value_electronics",
+          "red_sea_transit"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Thamesview Manufacturing Ltd",
+        "broker": "Cornhill Specialty",
+        "line_of_business": "property",
+        "territory": "United Kingdom",
+        "currency": "GBP",
+        "limit_requested": 39500000,
+        "deductible": 50000,
+        "annual_revenue": 6000000,
+        "inception_date": "2027-04-21",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 1210000,
+        "risk_factors": [
+          "flood_zone",
+          "vacant_premises"
+        ]
+      },
+      "pred": {
+        "insured_name": "Thamesview Manufacturing Ltd",
+        "broker": "Cornhill Specialty",
+        "line_of_business": "property",
+        "territory": "United Kingdom",
+        "currency": "GBP",
+        "limit_requested": 39500000,
+        "deductible": 50000,
+        "annual_revenue": 6000000,
+        "inception_date": "2027-04-21",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 1210000,
+        "risk_factors": [
+          "flood_zone"
+        ]
+      },
+      "error": null
+    }
+  ],
+  "label": "llama3b + LoRA"
+}

@@ -1,0 +1,1151 @@
+/Library/Developer/CommandLineTools/usr/bin/make data hard
+uwc generate
+{'train': 800, 'valid': 100, 'test': 100}
+uwc generate-hard
+{
+  "n": 300,
+  "path": "/Users/hassanshuman/Developer/underwriting-copilot-llama/data/processed/test_hard_gold.jsonl",
+  "tags": {
+    "unseen_wording": 300,
+    "texting": 72,
+    "hard_negative": 178,
+    "narrative": 89,
+    "distractor": 131,
+    "table": 80,
+    "reply_chain": 59
+  }
+}
+/Library/Developer/CommandLineTools/usr/bin/make models
+/Library/Developer/CommandLineTools/usr/bin/make train-model MODEL=mlx-community/Llama-3.2-3B-Instruct-4bit TAG=llama3b
+mkdir -p eval/logs
+/usr/bin/time -p mlx_lm.lora --config configs/lora.yaml --model mlx-community/Llama-3.2-3B-Instruct-4bit --iters 300 \
+	  --adapter-path adapters_llama3b 2>&1 | tee eval/logs/train_llama3b.txt
+Loading configuration file configs/lora.yaml
+Loading pretrained model
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 6 files:  17%|█▋        | 1/6 [00:00<00:01,  3.45it/s]Fetching 6 files:  67%|██████▋   | 4/6 [00:00<00:00, 10.49it/s]Fetching 6 files:  83%|████████▎ | 5/6 [00:20<00:00, 10.49it/s]Fetching 6 files: 100%|██████████| 6/6 [00:35<00:00,  7.69s/it]Fetching 6 files: 100%|██████████| 6/6 [00:35<00:00,  5.92s/it]
+Loading datasets
+Training
+[34m╭─[0m[34m [0m[1;35mmlx_lm.lora[0m[34m [0m[34m───────────────────────────────────────────────────────────────────────────────────────────────────────[0m[34m─╮[0m
+[34m│[0m    [39mmodel        [0m   [1mmlx-community/Llama-3.2-3B-Instruct-4bit[0m                                                          [34m│[0m
+[34m│[0m    [39mtype         [0m   [1mlora · 16 layers · rank 8[0m                                                                         [34m│[0m
+[34m│[0m    [39mdataset      [0m   [1mdata/processed[0m                                                                                    [34m│[0m
+[34m│[0m    [39moptimizer    [0m   [1madam · lr 1.0e-04[0m                                                                                 [34m│[0m
+[34m│[0m    [39mbatch · iters[0m   [1m4 · 300[0m                                                                                           [34m│[0m
+[34m│[0m    [39mmax seq      [0m   [1m1,024[0m                                                                                             [34m│[0m
+[34m╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯[0m
+Trainable parameters: 0.216% (6.947M/3212.750M)
+  [1miter   train_loss     tok/s     tokens[0m
+  [38;5;244m   1[0m    [1;35mval[0m [1m0.417[0m    [38;5;244m49.57s[0m
+  [38;5;244m  20[0m    [1;32m0.130 ▼[0m    [1m  109[0m    [38;5;244m  9.5k[0m
+  [38;5;244m  40[0m    [1;32m0.062 ▼[0m    [1m  115[0m    [38;5;244m 19.0k[0m
+  [38;5;244m  60[0m    [1;33m0.095 ▲[0m    [1m  116[0m    [38;5;244m 28.6k[0m
+  [38;5;244m  80[0m    [1;32m0.031 ▼[0m    [1m  115[0m    [38;5;244m 38.2k[0m
+  [38;5;244m 100[0m    [1;35mval[0m [1m0.024[0m    [38;5;244m48.18s[0m
+  [38;5;244m 100[0m    [1;32m0.025 ▼[0m    [1m  115[0m    [38;5;244m 47.7k[0m
+  [1;32msave[0m  [38;5;244m0000100_adapters.safetensors[0m
+  [38;5;244m 120[0m    [1;33m0.027 ▲[0m    [1m  117[0m    [38;5;244m 57.2k[0m
+  [38;5;244m 140[0m    [1;32m0.013 ▼[0m    [1m  115[0m    [38;5;244m 66.8k[0m
+  [38;5;244m 160[0m    [1;32m0.011 ▼[0m    [1m  115[0m    [38;5;244m 76.3k[0m
+  [38;5;244m 180[0m    [1;32m0.007 ▼[0m    [1m  115[0m    [38;5;244m 85.8k[0m
+  [38;5;244m 200[0m    [1;35mval[0m [1m0.009[0m    [38;5;244m48.20s[0m
+  [38;5;244m 200[0m    [1;33m0.008 ▲[0m    [1m  114[0m    [38;5;244m 95.3k[0m
+  [1;32msave[0m  [38;5;244m0000200_adapters.safetensors[0m
+  [38;5;244m 220[0m    [1;32m0.004 ▼[0m    [1m  116[0m    [38;5;244m104.9k[0m
+  [38;5;244m 240[0m    [1;32m0.004 ▼[0m    [1m  115[0m    [38;5;244m114.4k[0m
+  [38;5;244m 260[0m    [1;32m0.003 ▼[0m    [1m  116[0m    [38;5;244m124.0k[0m
+  [38;5;244m 280[0m    [1;32m0.003 ▼[0m    [1m  116[0m    [38;5;244m133.5k[0m
+  [38;5;244m 300[0m    [1;35mval[0m [1m0.003[0m    [38;5;244m48.20s[0m
+  [38;5;244m 300[0m    [1;32m0.002 ▼[0m    [1m  115[0m    [38;5;244m143.0k[0m
+  [1;32msave[0m  [38;5;244m0000300_adapters.safetensors[0m
+[1;34mtrain[0m [34m██████████████████████████████[0m [1;34m100%[0m [38;5;244m·[0m [1;34m  300[0m[38;5;244m/300[0m
+real 1482.91
+user 23.00
+sys 67.72
+uwc eval-extract --backend mlx:mlx-community/Llama-3.2-3B-Instruct-4bit --adapter adapters_llama3b --set standard --name llama3b_lora --label "llama3b + LoRA"
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1207.75it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit+adapters_llama3b",
+  "n": 100,
+  "json_valid": 1.0,
+  "schema_valid": 1.0,
+  "all_fields_exact": 0.91,
+  "field_accuracy": {
+    "insured_name": 1.0,
+    "broker": 1.0,
+    "line_of_business": 1.0,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 1.0,
+    "deductible": 0.99,
+    "annual_revenue": 1.0,
+    "inception_date": 1.0,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 1.0
+  },
+  "risk_factor_precision": 1.0,
+  "risk_factor_recall": 0.894,
+  "risk_factor_f1": 0.944,
+  "decision_accuracy_end_to_end": 0.99,
+  "decision_accuracy_ci95": [
+    0.946,
+    0.998
+  ],
+  "all_fields_exact_ci95": [
+    0.838,
+    0.952
+  ],
+  "latency_mean_s": 1.47,
+  "latency_p95_s": 1.55,
+  "tokens_in_per_call": 416,
+  "tokens_out_per_call": 118,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "llama3b + LoRA"
+}
+saved eval/results/extract_llama3b_lora.json
+uwc eval-extract --backend mlx:mlx-community/Llama-3.2-3B-Instruct-4bit --adapter adapters_llama3b --set hard --name llama3b_lora_hard --label "llama3b + LoRA"
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1268.76it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit+adapters_llama3b",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.93,
+  "all_fields_exact": 0.467,
+  "field_accuracy": {
+    "insured_name": 0.933,
+    "broker": 0.957,
+    "line_of_business": 0.997,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 0.983,
+    "deductible": 1.0,
+    "annual_revenue": 1.0,
+    "inception_date": 0.907,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 0.997
+  },
+  "risk_factor_precision": 0.831,
+  "risk_factor_recall": 0.567,
+  "risk_factor_f1": 0.674,
+  "decision_accuracy_end_to_end": 0.817,
+  "decision_accuracy_ci95": [
+    0.769,
+    0.856
+  ],
+  "all_fields_exact_ci95": [
+    0.411,
+    0.523
+  ],
+  "latency_mean_s": 1.48,
+  "latency_p95_s": 1.57,
+  "tokens_in_per_call": 428,
+  "tokens_out_per_call": 119,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "llama3b + LoRA"
+}
+saved eval/results/extract_llama3b_lora_hard.json
+uwc eval-extract --backend mlx:mlx-community/Llama-3.2-3B-Instruct-4bit --set hard --name llama3b_base_hard --label "llama3b zero-shot"
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1232.23it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.247,
+  "all_fields_exact": 0.033,
+  "field_accuracy": {
+    "insured_name": 0.997,
+    "broker": 0.72,
+    "line_of_business": 0.927,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 0.947,
+    "deductible": 0.993,
+    "annual_revenue": 0.913,
+    "inception_date": 0.267,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 0.993
+  },
+  "risk_factor_precision": 0.422,
+  "risk_factor_recall": 0.534,
+  "risk_factor_f1": 0.471,
+  "decision_accuracy_end_to_end": 0.12,
+  "decision_accuracy_ci95": [
+    0.088,
+    0.162
+  ],
+  "all_fields_exact_ci95": [
+    0.018,
+    0.06
+  ],
+  "latency_mean_s": 1.32,
+  "latency_p95_s": 1.43,
+  "tokens_in_per_call": 428,
+  "tokens_out_per_call": 143,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "llama3b zero-shot"
+}
+saved eval/results/extract_llama3b_base_hard.json
+/Library/Developer/CommandLineTools/usr/bin/make train-model MODEL=mlx-community/Qwen2.5-3B-Instruct-4bit TAG=qwen3b
+mkdir -p eval/logs
+/usr/bin/time -p mlx_lm.lora --config configs/lora.yaml --model mlx-community/Qwen2.5-3B-Instruct-4bit --iters 300 \
+	  --adapter-path adapters_qwen3b 2>&1 | tee eval/logs/train_qwen3b.txt
+Loading configuration file configs/lora.yaml
+Loading pretrained model
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 9 files:  11%|█         | 1/9 [00:00<00:01,  6.88it/s]Fetching 9 files:  33%|███▎      | 3/9 [00:00<00:00, 11.00it/s]Fetching 9 files:  56%|█████▌    | 5/9 [00:00<00:00, 12.05it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:00<00:00, 17.46it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:20<00:00, 17.46it/s]Fetching 9 files: 100%|██████████| 9/9 [00:37<00:00,  7.48s/it]Fetching 9 files: 100%|██████████| 9/9 [00:37<00:00,  4.19s/it]
+Loading datasets
+Training
+[34m╭─[0m[34m [0m[1;35mmlx_lm.lora[0m[34m [0m[34m───────────────────────────────────────────────────────────────────────────────────────────────────────[0m[34m─╮[0m
+[34m│[0m    [39mmodel        [0m   [1mmlx-community/Qwen2.5-3B-Instruct-4bit[0m                                                            [34m│[0m
+[34m│[0m    [39mtype         [0m   [1mlora · 16 layers · rank 8[0m                                                                         [34m│[0m
+[34m│[0m    [39mdataset      [0m   [1mdata/processed[0m                                                                                    [34m│[0m
+[34m│[0m    [39moptimizer    [0m   [1madam · lr 1.0e-04[0m                                                                                 [34m│[0m
+[34m│[0m    [39mbatch · iters[0m   [1m4 · 300[0m                                                                                           [34m│[0m
+[34m│[0m    [39mmax seq      [0m   [1m1,024[0m                                                                                             [34m│[0m
+[34m╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯[0m
+Trainable parameters: 0.216% (6.652M/3085.939M)
+  [1miter   train_loss     tok/s     tokens[0m
+  [38;5;244m   1[0m    [1;35mval[0m [1m0.300[0m    [38;5;244m49.06s[0m
+  [38;5;244m  20[0m    [1;32m0.069 ▼[0m    [1m  151[0m    [38;5;244m 11.2k[0m
+  [38;5;244m  40[0m    [1;32m0.030 ▼[0m    [1m  152[0m    [38;5;244m 22.4k[0m
+  [38;5;244m  60[0m    [1;32m0.016 ▼[0m    [1m  153[0m    [38;5;244m 33.6k[0m
+  [38;5;244m  80[0m    [1;32m0.011 ▼[0m    [1m  152[0m    [38;5;244m 44.9k[0m
+  [38;5;244m 100[0m    [1;35mval[0m [1m0.008[0m    [38;5;244m48.89s[0m
+  [38;5;244m 100[0m    [1;32m0.004 ▼[0m    [1m  150[0m    [38;5;244m 56.1k[0m
+  [1;32msave[0m  [38;5;244m0000100_adapters.safetensors[0m
+  [38;5;244m 120[0m    [1;33m0.006 ▲[0m    [1m  153[0m    [38;5;244m 67.3k[0m
+  [38;5;244m 140[0m    [1;32m0.002 ▼[0m    [1m  152[0m    [38;5;244m 78.5k[0m
+  [38;5;244m 160[0m    [1;33m0.005 ▲[0m    [1m  151[0m    [38;5;244m 89.7k[0m
+  [38;5;244m 180[0m    [1;32m0.004 ▼[0m    [1m  152[0m    [38;5;244m100.9k[0m
+  [38;5;244m 200[0m    [1;35mval[0m [1m0.002[0m    [38;5;244m48.80s[0m
+  [38;5;244m 200[0m    [1;32m0.003 ▼[0m    [1m  153[0m    [38;5;244m112.1k[0m
+  [1;32msave[0m  [38;5;244m0000200_adapters.safetensors[0m
+  [38;5;244m 220[0m    [1;33m0.007 ▲[0m    [1m  152[0m    [38;5;244m123.4k[0m
+  [38;5;244m 240[0m    [1;32m0.001 ▼[0m    [1m  152[0m    [38;5;244m134.6k[0m
+  [38;5;244m 260[0m    [1;33m0.004 ▲[0m    [1m  153[0m    [38;5;244m145.8k[0m
+  [38;5;244m 280[0m    [1;32m0.001 ▼[0m    [1m  151[0m    [38;5;244m157.0k[0m
+  [38;5;244m 300[0m    [1;35mval[0m [1m0.003[0m    [38;5;244m48.85s[0m
+  [38;5;244m 300[0m    [1;33m0.001 ▲[0m    [1m  153[0m    [38;5;244m168.2k[0m
+  [1;32msave[0m  [38;5;244m0000300_adapters.safetensors[0m
+[1;34mtrain[0m [34m██████████████████████████████[0m [1;34m100%[0m [38;5;244m·[0m [1;34m  300[0m[38;5;244m/300[0m
+real 1342.80
+user 23.22
+sys 69.18
+uwc eval-extract --backend mlx:mlx-community/Qwen2.5-3B-Instruct-4bit --adapter adapters_qwen3b --set standard --name qwen3b_lora --label "qwen3b + LoRA"
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 2018.00it/s]
+{
+  "model": "mlx:mlx-community/Qwen2.5-3B-Instruct-4bit+adapters_qwen3b",
+  "n": 100,
+  "json_valid": 1.0,
+  "schema_valid": 1.0,
+  "all_fields_exact": 0.95,
+  "field_accuracy": {
+    "insured_name": 1.0,
+    "broker": 1.0,
+    "line_of_business": 1.0,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 1.0,
+    "deductible": 1.0,
+    "annual_revenue": 1.0,
+    "inception_date": 1.0,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 0.99
+  },
+  "risk_factor_precision": 0.988,
+  "risk_factor_recall": 0.965,
+  "risk_factor_f1": 0.976,
+  "decision_accuracy_end_to_end": 0.98,
+  "decision_accuracy_ci95": [
+    0.93,
+    0.994
+  ],
+  "all_fields_exact_ci95": [
+    0.888,
+    0.978
+  ],
+  "latency_mean_s": 1.68,
+  "latency_p95_s": 1.77,
+  "tokens_in_per_call": 413,
+  "tokens_out_per_call": 137,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "qwen3b + LoRA"
+}
+saved eval/results/extract_qwen3b_lora.json
+uwc eval-extract --backend mlx:mlx-community/Qwen2.5-3B-Instruct-4bit --adapter adapters_qwen3b --set hard --name qwen3b_lora_hard --label "qwen3b + LoRA"
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 1819.57it/s]
+{
+  "model": "mlx:mlx-community/Qwen2.5-3B-Instruct-4bit+adapters_qwen3b",
+  "n": 300,
+  "json_valid": 0.993,
+  "schema_valid": 0.73,
+  "all_fields_exact": 0.517,
+  "field_accuracy": {
+    "insured_name": 0.927,
+    "broker": 0.943,
+    "line_of_business": 0.927,
+    "territory": 0.987,
+    "currency": 0.993,
+    "limit_requested": 0.97,
+    "deductible": 0.993,
+    "annual_revenue": 0.993,
+    "inception_date": 0.953,
+    "claims_last_5y": 0.987,
+    "claims_amount_last_5y": 0.993
+  },
+  "risk_factor_precision": 0.694,
+  "risk_factor_recall": 0.683,
+  "risk_factor_f1": 0.688,
+  "decision_accuracy_end_to_end": 0.693,
+  "decision_accuracy_ci95": [
+    0.639,
+    0.743
+  ],
+  "all_fields_exact_ci95": [
+    0.46,
+    0.573
+  ],
+  "latency_mean_s": 1.73,
+  "latency_p95_s": 1.83,
+  "tokens_in_per_call": 425,
+  "tokens_out_per_call": 142,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "qwen3b + LoRA"
+}
+saved eval/results/extract_qwen3b_lora_hard.json
+uwc eval-extract --backend mlx:mlx-community/Qwen2.5-3B-Instruct-4bit --set hard --name qwen3b_base_hard --label "qwen3b zero-shot"
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 1938.42it/s]
+{
+  "model": "mlx:mlx-community/Qwen2.5-3B-Instruct-4bit",
+  "n": 300,
+  "json_valid": 0.997,
+  "schema_valid": 0.713,
+  "all_fields_exact": 0.05,
+  "field_accuracy": {
+    "insured_name": 0.97,
+    "broker": 0.787,
+    "line_of_business": 0.997,
+    "territory": 0.97,
+    "currency": 0.997,
+    "limit_requested": 0.883,
+    "deductible": 0.993,
+    "annual_revenue": 0.677,
+    "inception_date": 0.683,
+    "claims_last_5y": 0.953,
+    "claims_amount_last_5y": 0.977
+  },
+  "risk_factor_precision": 0.473,
+  "risk_factor_recall": 0.57,
+  "risk_factor_f1": 0.517,
+  "decision_accuracy_end_to_end": 0.487,
+  "decision_accuracy_ci95": [
+    0.431,
+    0.543
+  ],
+  "all_fields_exact_ci95": [
+    0.031,
+    0.081
+  ],
+  "latency_mean_s": 1.45,
+  "latency_p95_s": 1.53,
+  "tokens_in_per_call": 425,
+  "tokens_out_per_call": 156,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "qwen3b zero-shot"
+}
+saved eval/results/extract_qwen3b_base_hard.json
+/Library/Developer/CommandLineTools/usr/bin/make train-model MODEL=mlx-community/Meta-Llama-3.1-8B-Instruct-4bit TAG=llama8b
+mkdir -p eval/logs
+/usr/bin/time -p mlx_lm.lora --config configs/lora.yaml --model mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --iters 300 \
+	  --adapter-path adapters_llama8b 2>&1 | tee eval/logs/train_llama8b.txt
+Loading configuration file configs/lora.yaml
+Loading pretrained model
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 6 files:  17%|█▋        | 1/6 [00:00<00:00,  7.20it/s]Fetching 6 files:  50%|█████     | 3/6 [00:00<00:00, 12.13it/s]Fetching 6 files:  83%|████████▎ | 5/6 [00:20<00:00, 12.13it/s]Fetching 6 files: 100%|██████████| 6/6 [01:17<00:00, 15.75s/it]Fetching 6 files: 100%|██████████| 6/6 [01:17<00:00, 12.85s/it]
+Loading datasets
+Training
+[34m╭─[0m[34m [0m[1;35mmlx_lm.lora[0m[34m [0m[34m───────────────────────────────────────────────────────────────────────────────────────────────────────[0m[34m─╮[0m
+[34m│[0m    [39mmodel        [0m   [1mmlx-community/Meta-Llama-3.1-8B-Instruct-4bit[0m                                                     [34m│[0m
+[34m│[0m    [39mtype         [0m   [1mlora · 16 layers · rank 8[0m                                                                         [34m│[0m
+[34m│[0m    [39mdataset      [0m   [1mdata/processed[0m                                                                                    [34m│[0m
+[34m│[0m    [39moptimizer    [0m   [1madam · lr 1.0e-04[0m                                                                                 [34m│[0m
+[34m│[0m    [39mbatch · iters[0m   [1m4 · 300[0m                                                                                           [34m│[0m
+[34m│[0m    [39mmax seq      [0m   [1m1,024[0m                                                                                             [34m│[0m
+[34m╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯[0m
+Trainable parameters: 0.131% (10.486M/8030.261M)
+  [1miter   train_loss     tok/s     tokens[0m
+  [38;5;244m   1[0m    [1;35mval[0m [1m0.402[0m    [38;5;244m109.03s[0m
+  [38;5;244m  20[0m    [1;32m0.208 ▼[0m    [1m   56[0m    [38;5;244m  9.5k[0m
+  [38;5;244m  40[0m    [1;33m0.655 ▲[0m    [1m   54[0m    [38;5;244m 19.0k[0m
+  [38;5;244m  60[0m    [1;33m1.015 ▲[0m    [1m   54[0m    [38;5;244m 28.6k[0m
+  [38;5;244m  80[0m    [1;32m0.046 ▼[0m    [1m   54[0m    [38;5;244m 38.2k[0m
+  [38;5;244m 100[0m    [1;35mval[0m [1m0.028[0m    [38;5;244m113.18s[0m
+  [38;5;244m 100[0m    [1;32m0.031 ▼[0m    [1m   53[0m    [38;5;244m 47.7k[0m
+  [1;32msave[0m  [38;5;244m0000100_adapters.safetensors[0m
+  [38;5;244m 120[0m    [1;33m0.043 ▲[0m    [1m   54[0m    [38;5;244m 57.2k[0m
+  [38;5;244m 140[0m    [1;32m0.030 ▼[0m    [1m   54[0m    [38;5;244m 66.8k[0m
+  [38;5;244m 160[0m    [1;32m0.018 ▼[0m    [1m   55[0m    [38;5;244m 76.3k[0m
+  [38;5;244m 180[0m    [1;32m0.012 ▼[0m    [1m   56[0m    [38;5;244m 85.8k[0m
+  [38;5;244m 200[0m    [1;35mval[0m [1m0.012[0m    [38;5;244m111.57s[0m
+  [38;5;244m 200[0m    [1;33m0.017 ▲[0m    [1m   54[0m    [38;5;244m 95.3k[0m
+  [1;32msave[0m  [38;5;244m0000200_adapters.safetensors[0m
+  [38;5;244m 220[0m    [1;32m0.009 ▼[0m    [1m   54[0m    [38;5;244m104.9k[0m
+  [38;5;244m 240[0m    [1;32m0.008 ▼[0m    [1m   54[0m    [38;5;244m114.4k[0m
+  [38;5;244m 260[0m    [1;32m0.005 ▼[0m    [1m   54[0m    [38;5;244m124.0k[0m
+  [38;5;244m 280[0m    [1;33m0.008 ▲[0m    [1m   54[0m    [38;5;244m133.5k[0m
+  [38;5;244m 300[0m    [1;35mval[0m [1m0.009[0m    [38;5;244m113.43s[0m
+  [38;5;244m 300[0m    [1;32m0.007 ▼[0m    [1m   53[0m    [38;5;244m143.0k[0m
+  [1;32msave[0m  [38;5;244m0000300_adapters.safetensors[0m
+[1;34mtrain[0m [34m██████████████████████████████[0m [1;34m100%[0m [38;5;244m·[0m [1;34m  300[0m[38;5;244m/300[0m
+real 3176.66
+user 31.63
+sys 89.44
+uwc eval-extract --backend mlx:mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --adapter adapters_llama8b --set standard --name llama8b_lora --label "llama8b + LoRA"
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1846.76it/s]
+{
+  "model": "mlx:mlx-community/Meta-Llama-3.1-8B-Instruct-4bit+adapters_llama8b",
+  "n": 100,
+  "json_valid": 1.0,
+  "schema_valid": 0.98,
+  "all_fields_exact": 0.76,
+  "field_accuracy": {
+    "insured_name": 1.0,
+    "broker": 1.0,
+    "line_of_business": 1.0,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 1.0,
+    "deductible": 1.0,
+    "annual_revenue": 1.0,
+    "inception_date": 1.0,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 0.99
+  },
+  "risk_factor_precision": 0.826,
+  "risk_factor_recall": 0.894,
+  "risk_factor_f1": 0.859,
+  "decision_accuracy_end_to_end": 0.89,
+  "decision_accuracy_ci95": [
+    0.814,
+    0.937
+  ],
+  "all_fields_exact_ci95": [
+    0.668,
+    0.833
+  ],
+  "latency_mean_s": 3.05,
+  "latency_p95_s": 3.22,
+  "tokens_in_per_call": 415,
+  "tokens_out_per_call": 117,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "llama8b + LoRA"
+}
+saved eval/results/extract_llama8b_lora.json
+uwc eval-extract --backend mlx:mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --adapter adapters_llama8b --set hard --name llama8b_lora_hard --label "llama8b + LoRA"
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1701.08it/s]
+{
+  "model": "mlx:mlx-community/Meta-Llama-3.1-8B-Instruct-4bit+adapters_llama8b",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.973,
+  "all_fields_exact": 0.18,
+  "field_accuracy": {
+    "insured_name": 0.773,
+    "broker": 0.807,
+    "line_of_business": 1.0,
+    "territory": 0.813,
+    "currency": 1.0,
+    "limit_requested": 0.993,
+    "deductible": 0.993,
+    "annual_revenue": 0.96,
+    "inception_date": 0.893,
+    "claims_last_5y": 0.997,
+    "claims_amount_last_5y": 0.947
+  },
+  "risk_factor_precision": 0.616,
+  "risk_factor_recall": 0.626,
+  "risk_factor_f1": 0.621,
+  "decision_accuracy_end_to_end": 0.767,
+  "decision_accuracy_ci95": [
+    0.716,
+    0.811
+  ],
+  "all_fields_exact_ci95": [
+    0.141,
+    0.227
+  ],
+  "latency_mean_s": 3.02,
+  "latency_p95_s": 3.27,
+  "tokens_in_per_call": 427,
+  "tokens_out_per_call": 120,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "llama8b + LoRA"
+}
+saved eval/results/extract_llama8b_lora_hard.json
+uwc eval-extract --backend mlx:mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --set hard --name llama8b_base_hard --label "llama8b zero-shot"
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1906.07it/s]
+{
+  "model": "mlx:mlx-community/Meta-Llama-3.1-8B-Instruct-4bit",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.973,
+  "all_fields_exact": 0.247,
+  "field_accuracy": {
+    "insured_name": 0.997,
+    "broker": 0.803,
+    "line_of_business": 0.957,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 0.997,
+    "deductible": 1.0,
+    "annual_revenue": 0.867,
+    "inception_date": 0.957,
+    "claims_last_5y": 0.997,
+    "claims_amount_last_5y": 0.987
+  },
+  "risk_factor_precision": 0.659,
+  "risk_factor_recall": 0.756,
+  "risk_factor_f1": 0.704,
+  "decision_accuracy_end_to_end": 0.747,
+  "decision_accuracy_ci95": [
+    0.695,
+    0.793
+  ],
+  "all_fields_exact_ci95": [
+    0.201,
+    0.298
+  ],
+  "latency_mean_s": 2.72,
+  "latency_p95_s": 2.89,
+  "tokens_in_per_call": 427,
+  "tokens_out_per_call": 135,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "llama8b zero-shot"
+}
+saved eval/results/extract_llama8b_base_hard.json
+uwc compare llama3b_base_hard llama3b_lora_hard qwen3b_base_hard qwen3b_lora_hard llama8b_base_hard llama8b_lora_hard
+| metric | llama3b zero-shot | llama3b + LoRA | qwen3b zero-shot | qwen3b + LoRA | llama8b zero-shot | llama8b + LoRA |
+|---|---|---|---|---|---|---|
+| n | 300 | 300 | 300 | 300 | 300 | 300 |
+| json_valid | 1.0 | 1.0 | 0.997 | 0.993 | 1.0 | 1.0 |
+| schema_valid | 0.247 | 0.93 | 0.713 | 0.73 | 0.973 | 0.973 |
+| all_fields_exact | 0.033 | 0.467 | 0.05 | 0.517 | 0.247 | 0.18 |
+| risk_factor_f1 | 0.471 | 0.674 | 0.517 | 0.688 | 0.704 | 0.621 |
+| decision_accuracy_end_to_end | 0.12 | 0.817 | 0.487 | 0.693 | 0.747 | 0.767 |
+| decision_accuracy_ci95 | 0.088 to 0.162 | 0.769 to 0.856 | 0.431 to 0.543 | 0.639 to 0.743 | 0.695 to 0.793 | 0.716 to 0.811 |
+| latency_mean_s | 1.32 | 1.48 | 1.45 | 1.73 | 2.72 | 3.02 |
+| latency_p95_s | 1.43 | 1.57 | 1.53 | 1.83 | 2.89 | 3.27 |
+| cost_usd_per_1k_calls | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| decision accuracy: distractor | 0.076 | 0.855 | 0.527 | 0.664 | 0.649 | 0.718 |
+| decision accuracy: hard_negative | 0.107 | 0.837 | 0.466 | 0.68 | 0.691 | 0.708 |
+| decision accuracy: narrative | 0.124 | 0.809 | 0.573 | 0.753 | 0.753 | 0.787 |
+| decision accuracy: reply_chain | 0.102 | 0.898 | 0.475 | 0.627 | 0.627 | 0.695 |
+| decision accuracy: table | 0.15 | 0.75 | 0.438 | 0.637 | 0.75 | 0.775 |
+| decision accuracy: texting | 0.097 | 0.833 | 0.444 | 0.736 | 0.833 | 0.792 |
+| decision accuracy: unseen_wording | 0.12 | 0.817 | 0.487 | 0.693 | 0.747 | 0.767 |
+rm -rf adapters && cp -R adapters_llama3b adapters
+/Library/Developer/CommandLineTools/usr/bin/make ladder-hard
+uwc eval-extract --backend mlx:mlx-community/Llama-3.2-3B-Instruct-4bit --set hard --name base_hard --label "Llama 3B zero-shot"
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1686.27it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.243,
+  "all_fields_exact": 0.033,
+  "field_accuracy": {
+    "insured_name": 0.997,
+    "broker": 0.72,
+    "line_of_business": 0.93,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 0.943,
+    "deductible": 0.993,
+    "annual_revenue": 0.913,
+    "inception_date": 0.267,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 0.993
+  },
+  "risk_factor_precision": 0.419,
+  "risk_factor_recall": 0.522,
+  "risk_factor_f1": 0.465,
+  "decision_accuracy_end_to_end": 0.117,
+  "decision_accuracy_ci95": [
+    0.085,
+    0.158
+  ],
+  "all_fields_exact_ci95": [
+    0.018,
+    0.06
+  ],
+  "latency_mean_s": 1.32,
+  "latency_p95_s": 1.44,
+  "tokens_in_per_call": 428,
+  "tokens_out_per_call": 143,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "Llama 3B zero-shot"
+}
+saved eval/results/extract_base_hard.json
+uwc eval-extract --backend mlx:mlx-community/Llama-3.2-3B-Instruct-4bit --set hard --postprocess --name postprocess_hard --label "+ code fixes"
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1810.62it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit +postprocess",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.823,
+  "all_fields_exact": 0.11,
+  "field_accuracy": {
+    "insured_name": 0.997,
+    "broker": 0.72,
+    "line_of_business": 0.93,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 0.943,
+    "deductible": 0.993,
+    "annual_revenue": 0.913,
+    "inception_date": 0.807,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 0.993
+  },
+  "risk_factor_precision": 0.439,
+  "risk_factor_recall": 0.522,
+  "risk_factor_f1": 0.477,
+  "decision_accuracy_end_to_end": 0.427,
+  "decision_accuracy_ci95": [
+    0.372,
+    0.483
+  ],
+  "all_fields_exact_ci95": [
+    0.079,
+    0.15
+  ],
+  "latency_mean_s": 1.35,
+  "latency_p95_s": 1.49,
+  "tokens_in_per_call": 428,
+  "tokens_out_per_call": 143,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "+ code fixes"
+}
+saved eval/results/extract_postprocess_hard.json
+uwc eval-extract --backend mlx:mlx-community/Llama-3.2-3B-Instruct-4bit --set hard --fewshot 3 --name fewshot_hard --label "few-shot (3)"
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1727.12it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit fewshot=3",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.47,
+  "all_fields_exact": 0.17,
+  "field_accuracy": {
+    "insured_name": 0.997,
+    "broker": 0.997,
+    "line_of_business": 0.8,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 0.963,
+    "deductible": 0.993,
+    "annual_revenue": 0.977,
+    "inception_date": 1.0,
+    "claims_last_5y": 0.993,
+    "claims_amount_last_5y": 0.99
+  },
+  "risk_factor_precision": 0.344,
+  "risk_factor_recall": 0.458,
+  "risk_factor_f1": 0.393,
+  "decision_accuracy_end_to_end": 0.323,
+  "decision_accuracy_ci95": [
+    0.273,
+    0.378
+  ],
+  "all_fields_exact_ci95": [
+    0.132,
+    0.217
+  ],
+  "latency_mean_s": 1.85,
+  "latency_p95_s": 1.94,
+  "tokens_in_per_call": 1194,
+  "tokens_out_per_call": 124,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "few-shot (3)"
+}
+saved eval/results/extract_fewshot_hard.json
+uwc eval-extract --backend mlx:mlx-community/Llama-3.2-3B-Instruct-4bit --set hard --adapter adapters --name lora_hard --label "Llama 3B + LoRA"
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1800.13it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit+adapters",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.93,
+  "all_fields_exact": 0.46,
+  "field_accuracy": {
+    "insured_name": 0.933,
+    "broker": 0.96,
+    "line_of_business": 0.997,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 0.983,
+    "deductible": 1.0,
+    "annual_revenue": 1.0,
+    "inception_date": 0.9,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 0.997
+  },
+  "risk_factor_precision": 0.831,
+  "risk_factor_recall": 0.567,
+  "risk_factor_f1": 0.674,
+  "decision_accuracy_end_to_end": 0.817,
+  "decision_accuracy_ci95": [
+    0.769,
+    0.856
+  ],
+  "all_fields_exact_ci95": [
+    0.404,
+    0.517
+  ],
+  "latency_mean_s": 1.53,
+  "latency_p95_s": 1.67,
+  "tokens_in_per_call": 428,
+  "tokens_out_per_call": 119,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "Llama 3B + LoRA"
+}
+saved eval/results/extract_lora_hard.json
+uwc compare base_hard postprocess_hard fewshot_hard lora_hard
+| metric | Llama 3B zero-shot | + code fixes | few-shot (3) | Llama 3B + LoRA |
+|---|---|---|---|---|
+| n | 300 | 300 | 300 | 300 |
+| json_valid | 1.0 | 1.0 | 1.0 | 1.0 |
+| schema_valid | 0.243 | 0.823 | 0.47 | 0.93 |
+| all_fields_exact | 0.033 | 0.11 | 0.17 | 0.46 |
+| risk_factor_f1 | 0.465 | 0.477 | 0.393 | 0.674 |
+| decision_accuracy_end_to_end | 0.117 | 0.427 | 0.323 | 0.817 |
+| decision_accuracy_ci95 | 0.085 to 0.158 | 0.372 to 0.483 | 0.273 to 0.378 | 0.769 to 0.856 |
+| latency_mean_s | 1.32 | 1.35 | 1.85 | 1.53 |
+| latency_p95_s | 1.44 | 1.49 | 1.94 | 1.67 |
+| cost_usd_per_1k_calls | 0.0 | 0.0 | 0.0 | 0.0 |
+| decision accuracy: distractor | 0.076 | 0.382 | 0.252 | 0.855 |
+| decision accuracy: hard_negative | 0.101 | 0.416 | 0.27 | 0.837 |
+| decision accuracy: narrative | 0.124 | 0.551 | 0.348 | 0.809 |
+| decision accuracy: reply_chain | 0.102 | 0.305 | 0.254 | 0.898 |
+| decision accuracy: table | 0.15 | 0.4 | 0.338 | 0.75 |
+| decision accuracy: texting | 0.083 | 0.403 | 0.333 | 0.833 |
+| decision accuracy: unseen_wording | 0.117 | 0.427 | 0.323 | 0.817 |
+/Library/Developer/CommandLineTools/usr/bin/make answers
+uwc eval-answers 
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 16229.18it/s]
+/Users/hassanshuman/Developer/underwriting-copilot-llama/src/uwcopilot/rag.py:62: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+  self.dim = self.model.get_sentence_embedding_dimension()
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 2371.45it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit",
+  "n": 25,
+  "cites_expected_clause": 0.48,
+  "cites_expected_clause_ci95": [
+    0.3,
+    0.665
+  ],
+  "answers_with_invented_citation": 0.0,
+  "false_refusals": 0.4,
+  "ungrounded_answers": 0.12,
+  "answers_with_unsupported_numbers": 0.08,
+  "extractive_fallbacks_used": 0.4,
+  "latency_mean_s": 0.41,
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  }
+}
+saved eval/results/answers.json
+/Library/Developer/CommandLineTools/usr/bin/make curve
+for n in 50 100 200 400 800; do \
+	  uwc subset --n $n --out data/lc_$n && \
+	  mlx_lm.lora --config configs/lora.yaml --data data/lc_$n --iters $(( n * 3 / 4 )) \
+	    --adapter-path adapters_lc_$n 2>&1 | tail -3 && \
+	  uwc eval-extract --backend mlx:mlx-community/Llama-3.2-3B-Instruct-4bit --adapter adapters_lc_$n --set hard --name lc${n}_hard \
+	    --label "$n examples" ; \
+	done
+50 training examples in data/lc_50
+  [38;5;244m  37[0m    [1;35mval[0m [1m0.042[0m    [38;5;244m48.09s[0m
+  [38;5;244m  37[0m    [1;32m0.052 ▼[0m    [1m  116[0m    [38;5;244m 17.7k[0m
+[1;34mtrain[0m [34m██████████████████████████████[0m [1;34m100%[0m [38;5;244m·[0m [1;34m   37[0m[38;5;244m/37[0m
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1510.64it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit+adapters_lc_50",
+  "n": 300,
+  "json_valid": 0.99,
+  "schema_valid": 0.94,
+  "all_fields_exact": 0.113,
+  "field_accuracy": {
+    "insured_name": 0.967,
+    "broker": 0.98,
+    "line_of_business": 0.883,
+    "territory": 0.97,
+    "currency": 0.99,
+    "limit_requested": 0.85,
+    "deductible": 0.963,
+    "annual_revenue": 0.967,
+    "inception_date": 0.933,
+    "claims_last_5y": 0.897,
+    "claims_amount_last_5y": 0.95
+  },
+  "risk_factor_precision": 0.467,
+  "risk_factor_recall": 0.039,
+  "risk_factor_f1": 0.073,
+  "decision_accuracy_end_to_end": 0.583,
+  "decision_accuracy_ci95": [
+    0.527,
+    0.638
+  ],
+  "all_fields_exact_ci95": [
+    0.082,
+    0.154
+  ],
+  "latency_mean_s": 1.45,
+  "latency_p95_s": 1.51,
+  "tokens_in_per_call": 428,
+  "tokens_out_per_call": 117,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "50 examples"
+}
+saved eval/results/extract_lc50_hard.json
+100 training examples in data/lc_100
+  [38;5;244m  75[0m    [1;35mval[0m [1m0.023[0m    [38;5;244m48.10s[0m
+  [38;5;244m  75[0m    [1;32m0.032 ▼[0m    [1m  116[0m    [38;5;244m 35.8k[0m
+[1;34mtrain[0m [34m██████████████████████████████[0m [1;34m100%[0m [38;5;244m·[0m [1;34m   75[0m[38;5;244m/75[0m
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1303.52it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit+adapters_lc_100",
+  "n": 300,
+  "json_valid": 0.97,
+  "schema_valid": 0.753,
+  "all_fields_exact": 0.117,
+  "field_accuracy": {
+    "insured_name": 0.92,
+    "broker": 0.953,
+    "line_of_business": 0.817,
+    "territory": 0.967,
+    "currency": 0.963,
+    "limit_requested": 0.873,
+    "deductible": 0.97,
+    "annual_revenue": 0.967,
+    "inception_date": 0.77,
+    "claims_last_5y": 0.967,
+    "claims_amount_last_5y": 0.873
+  },
+  "risk_factor_precision": 0.473,
+  "risk_factor_recall": 0.32,
+  "risk_factor_f1": 0.382,
+  "decision_accuracy_end_to_end": 0.527,
+  "decision_accuracy_ci95": [
+    0.47,
+    0.582
+  ],
+  "all_fields_exact_ci95": [
+    0.085,
+    0.158
+  ],
+  "latency_mean_s": 1.52,
+  "latency_p95_s": 1.6,
+  "tokens_in_per_call": 428,
+  "tokens_out_per_call": 121,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "100 examples"
+}
+saved eval/results/extract_lc100_hard.json
+200 training examples in data/lc_200
+  [38;5;244m 150[0m    [1;35mval[0m [1m0.011[0m    [38;5;244m49.78s[0m
+  [38;5;244m 150[0m    [1;32m0.004 ▼[0m    [1m  111[0m    [38;5;244m 71.6k[0m
+[1;34mtrain[0m [34m██████████████████████████████[0m [1;34m100%[0m [38;5;244m·[0m [1;34m  150[0m[38;5;244m/150[0m
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1353.80it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit+adapters_lc_200",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.757,
+  "all_fields_exact": 0.27,
+  "field_accuracy": {
+    "insured_name": 0.79,
+    "broker": 0.883,
+    "line_of_business": 0.863,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 0.957,
+    "deductible": 0.877,
+    "annual_revenue": 0.993,
+    "inception_date": 0.993,
+    "claims_last_5y": 0.99,
+    "claims_amount_last_5y": 0.973
+  },
+  "risk_factor_precision": 0.631,
+  "risk_factor_recall": 0.452,
+  "risk_factor_f1": 0.527,
+  "decision_accuracy_end_to_end": 0.54,
+  "decision_accuracy_ci95": [
+    0.483,
+    0.596
+  ],
+  "all_fields_exact_ci95": [
+    0.223,
+    0.323
+  ],
+  "latency_mean_s": 1.54,
+  "latency_p95_s": 1.63,
+  "tokens_in_per_call": 428,
+  "tokens_out_per_call": 119,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "200 examples"
+}
+saved eval/results/extract_lc200_hard.json
+400 training examples in data/lc_400
+  [38;5;244m 300[0m    [1;32m0.002 ▼[0m    [1m  111[0m    [38;5;244m143.0k[0m
+  [1;32msave[0m  [38;5;244m0000300_adapters.safetensors[0m
+[1;34mtrain[0m [34m██████████████████████████████[0m [1;34m100%[0m [38;5;244m·[0m [1;34m  300[0m[38;5;244m/300[0m
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1901.75it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit+adapters_lc_400",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.77,
+  "all_fields_exact": 0.477,
+  "field_accuracy": {
+    "insured_name": 0.973,
+    "broker": 0.987,
+    "line_of_business": 0.963,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 0.987,
+    "deductible": 1.0,
+    "annual_revenue": 0.993,
+    "inception_date": 0.937,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 1.0
+  },
+  "risk_factor_precision": 0.657,
+  "risk_factor_recall": 0.522,
+  "risk_factor_f1": 0.582,
+  "decision_accuracy_end_to_end": 0.717,
+  "decision_accuracy_ci95": [
+    0.663,
+    0.765
+  ],
+  "all_fields_exact_ci95": [
+    0.421,
+    0.533
+  ],
+  "latency_mean_s": 1.55,
+  "latency_p95_s": 1.64,
+  "tokens_in_per_call": 428,
+  "tokens_out_per_call": 120,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "400 examples"
+}
+saved eval/results/extract_lc400_hard.json
+800 training examples in data/lc_800
+  [38;5;244m 600[0m    [1;33m0.001 ▲[0m    [1m  116[0m    [38;5;244m286.0k[0m
+  [1;32msave[0m  [38;5;244m0000600_adapters.safetensors[0m
+[1;34mtrain[0m [34m██████████████████████████████[0m [1;34m100%[0m [38;5;244m·[0m [1;34m  600[0m[38;5;244m/600[0m
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1758.00it/s]
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit+adapters_lc_800",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.697,
+  "all_fields_exact": 0.37,
+  "field_accuracy": {
+    "insured_name": 0.953,
+    "broker": 0.99,
+    "line_of_business": 0.947,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 0.9,
+    "deductible": 1.0,
+    "annual_revenue": 1.0,
+    "inception_date": 0.98,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 0.997
+  },
+  "risk_factor_precision": 0.526,
+  "risk_factor_recall": 0.573,
+  "risk_factor_f1": 0.548,
+  "decision_accuracy_end_to_end": 0.617,
+  "decision_accuracy_ci95": [
+    0.561,
+    0.67
+  ],
+  "all_fields_exact_ci95": [
+    0.317,
+    0.426
+  ],
+  "latency_mean_s": 1.5,
+  "latency_p95_s": 1.59,
+  "tokens_in_per_call": 428,
+  "tokens_out_per_call": 122,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "label": "800 examples"
+}
+saved eval/results/extract_lc800_hard.json
+uwc curve
+| training examples | decision accuracy | 95% range | all fields exact | risk factor F1 |
+|---|---|---|---|---|
+| 50 | 0.583 | 0.527 to 0.638 | 0.113 | 0.073 |
+| 100 | 0.527 | 0.47 to 0.582 | 0.117 | 0.382 |
+| 200 | 0.54 | 0.483 to 0.596 | 0.27 | 0.527 |
+| 400 | 0.717 | 0.663 to 0.765 | 0.477 | 0.582 |
+| 800 | 0.617 | 0.561 to 0.67 | 0.37 | 0.548 |
+/Library/Developer/CommandLineTools/usr/bin/make report
+uwc compare base_hard postprocess_hard fewshot_hard lora_hard
+| metric | Llama 3B zero-shot | + code fixes | few-shot (3) | Llama 3B + LoRA |
+|---|---|---|---|---|
+| n | 300 | 300 | 300 | 300 |
+| json_valid | 1.0 | 1.0 | 1.0 | 1.0 |
+| schema_valid | 0.243 | 0.823 | 0.47 | 0.93 |
+| all_fields_exact | 0.033 | 0.11 | 0.17 | 0.46 |
+| risk_factor_f1 | 0.465 | 0.477 | 0.393 | 0.674 |
+| decision_accuracy_end_to_end | 0.117 | 0.427 | 0.323 | 0.817 |
+| decision_accuracy_ci95 | 0.085 to 0.158 | 0.372 to 0.483 | 0.273 to 0.378 | 0.769 to 0.856 |
+| latency_mean_s | 1.32 | 1.35 | 1.85 | 1.53 |
+| latency_p95_s | 1.44 | 1.49 | 1.94 | 1.67 |
+| cost_usd_per_1k_calls | 0.0 | 0.0 | 0.0 | 0.0 |
+| decision accuracy: distractor | 0.076 | 0.382 | 0.252 | 0.855 |
+| decision accuracy: hard_negative | 0.101 | 0.416 | 0.27 | 0.837 |
+| decision accuracy: narrative | 0.124 | 0.551 | 0.348 | 0.809 |
+| decision accuracy: reply_chain | 0.102 | 0.305 | 0.254 | 0.898 |
+| decision accuracy: table | 0.15 | 0.4 | 0.338 | 0.75 |
+| decision accuracy: texting | 0.083 | 0.403 | 0.333 | 0.833 |
+| decision accuracy: unseen_wording | 0.117 | 0.427 | 0.323 | 0.817 |
+uwc compare llama3b_lora_hard qwen3b_lora_hard llama8b_lora_hard haiku_hard haiku_fewshot_hard
+Traceback (most recent call last):
+  File "/Users/hassanshuman/Developer/underwriting-copilot-llama/.venv/bin/uwc", line 8, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/Users/hassanshuman/Developer/underwriting-copilot-llama/src/uwcopilot/cli.py", line 146, in main
+    results = [json.loads((config.RESULTS / f"extract_{n}.json").read_text()) for n in args.names]
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/hassanshuman/Developer/underwriting-copilot-llama/eval/results/extract_haiku_hard.json'
+make[1]: [report] Error 1 (ignored)
+uwc curve
+| training examples | decision accuracy | 95% range | all fields exact | risk factor F1 |
+|---|---|---|---|---|
+| 50 | 0.583 | 0.527 to 0.638 | 0.113 | 0.073 |
+| 100 | 0.527 | 0.47 to 0.582 | 0.117 | 0.382 |
+| 200 | 0.54 | 0.483 to 0.596 | 0.27 | 0.527 |
+| 400 | 0.717 | 0.663 to 0.765 | 0.477 | 0.582 |
+| 800 | 0.617 | 0.561 to 0.67 | 0.37 | 0.548 |

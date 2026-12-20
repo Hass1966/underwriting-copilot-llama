@@ -1,0 +1,275 @@
+{
+  "model": "mlx:mlx-community/Llama-3.2-3B-Instruct-4bit",
+  "n": 300,
+  "json_valid": 1.0,
+  "schema_valid": 0.243,
+  "all_fields_exact": 0.033,
+  "field_accuracy": {
+    "insured_name": 0.997,
+    "broker": 0.72,
+    "line_of_business": 0.93,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 0.943,
+    "deductible": 0.993,
+    "annual_revenue": 0.913,
+    "inception_date": 0.267,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 0.993
+  },
+  "risk_factor_precision": 0.419,
+  "risk_factor_recall": 0.522,
+  "risk_factor_f1": 0.465,
+  "decision_accuracy_end_to_end": 0.117,
+  "decision_accuracy_ci95": [
+    0.085,
+    0.158
+  ],
+  "all_fields_exact_ci95": [
+    0.018,
+    0.06
+  ],
+  "decision_accuracy_by_tag": {
+    "distractor": {
+      "accuracy": 0.076,
+      "n": 131,
+      "ci95": [
+        0.042,
+        0.135
+      ]
+    },
+    "hard_negative": {
+      "accuracy": 0.101,
+      "n": 178,
+      "ci95": [
+        0.065,
+        0.154
+      ]
+    },
+    "narrative": {
+      "accuracy": 0.124,
+      "n": 89,
+      "ci95": [
+        0.07,
+        0.208
+      ]
+    },
+    "reply_chain": {
+      "accuracy": 0.102,
+      "n": 59,
+      "ci95": [
+        0.047,
+        0.205
+      ]
+    },
+    "table": {
+      "accuracy": 0.15,
+      "n": 80,
+      "ci95": [
+        0.088,
+        0.244
+      ]
+    },
+    "texting": {
+      "accuracy": 0.083,
+      "n": 72,
+      "ci95": [
+        0.039,
+        0.17
+      ]
+    },
+    "unseen_wording": {
+      "accuracy": 0.117,
+      "n": 300,
+      "ci95": [
+        0.085,
+        0.158
+      ]
+    }
+  },
+  "latency_mean_s": 1.32,
+  "latency_p95_s": 1.44,
+  "tokens_in_per_call": 428,
+  "tokens_out_per_call": 143,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_hard_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "sample_failures": [
+    {
+      "gold": {
+        "insured_name": "Calder Analytics Pty Ltd",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "cyber",
+        "territory": "Poland",
+        "currency": "USD",
+        "limit_requested": 7000000,
+        "deductible": 100000,
+        "annual_revenue": 325000000,
+        "inception_date": "2027-04-02",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "no_mfa",
+          "unpatched_systems"
+        ]
+      },
+      "pred": {
+        "insured_name": "Calder Analytics Pty Ltd",
+        "broker": "Dev at Gracechurch Partners",
+        "line_of_business": "cyber",
+        "territory": "Poland",
+        "currency": "USD",
+        "limit_requested": 7000000,
+        "deductible": 100000,
+        "annual_revenue": 325000000,
+        "inception_date": "02/04/2027",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "no_mfa"
+        ]
+      },
+      "error": "1 validation error for Submission\ninception_date\n  Input should be a valid date or datetime, invalid character in year [type=date_from_datetime_parsing, input_value='02/04/2027', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing"
+    },
+    {
+      "gold": {
+        "insured_name": "Calder Cloud Systems SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "cyber",
+        "territory": "Denmark",
+        "currency": "EUR",
+        "limit_requested": 16000000,
+        "deductible": 15000,
+        "annual_revenue": 75000000,
+        "inception_date": "2027-01-15",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "large_pii_volume",
+          "no_mfa"
+        ]
+      },
+      "pred": {
+        "insured_name": "Calder Cloud Systems SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "cyber",
+        "territory": "Denmark",
+        "currency": "EUR",
+        "limit_requested": 16000000,
+        "deductible": 15000,
+        "annual_revenue": 75000,
+        "inception_date": "2027-01-15",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "no_mfa"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Calder IT Consultancy SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "Japan",
+        "currency": "EUR",
+        "limit_requested": 7000000,
+        "deductible": 205000,
+        "annual_revenue": 360000000,
+        "inception_date": "2027-12-05",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 500000,
+        "risk_factors": []
+      },
+      "pred": {
+        "insured_name": "Calder IT Consultancy SAS",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "Japan",
+        "currency": "EUR",
+        "limit_requested": 7000000,
+        "deductible": 205000,
+        "annual_revenue": 360000000,
+        "inception_date": "05/12/2027",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 500000,
+        "risk_factors": []
+      },
+      "error": "1 validation error for Submission\ninception_date\n  Input should be a valid date or datetime, invalid character in year [type=date_from_datetime_parsing, input_value='05/12/2027', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing"
+    },
+    {
+      "gold": {
+        "insured_name": "Juniper Planning Consultants Pty Ltd",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "South Africa",
+        "currency": "EUR",
+        "limit_requested": 4000000,
+        "deductible": 50000,
+        "annual_revenue": 216000000,
+        "inception_date": "2027-10-30",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 340000,
+        "risk_factors": [
+          "us_exposure"
+        ]
+      },
+      "pred": {
+        "insured_name": "Juniper Planning Consultants Pty Ltd",
+        "broker": "Gracechurch Partners",
+        "line_of_business": "professional_indemnity",
+        "territory": "South Africa",
+        "currency": "EUR",
+        "limit_requested": 4000000,
+        "deductible": 50000,
+        "annual_revenue": 216000,
+        "inception_date": "30/10/2027",
+        "claims_last_5y": 1,
+        "claims_amount_last_5y": 340000,
+        "risk_factors": [
+          "no_quality_management"
+        ]
+      },
+      "error": "1 validation error for Submission\ninception_date\n  Input should be a valid date or datetime, invalid character in year [type=date_from_datetime_parsing, input_value='30/10/2027', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing"
+    },
+    {
+      "gold": {
+        "insured_name": "Falconbridge Analytics SAS",
+        "broker": "Old Broad Street Risk",
+        "line_of_business": "cyber",
+        "territory": "Poland",
+        "currency": "USD",
+        "limit_requested": 5000000,
+        "deductible": 180000,
+        "annual_revenue": 50000000,
+        "inception_date": "2027-10-07",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 740000,
+        "risk_factors": []
+      },
+      "pred": {
+        "insured_name": "Falconbridge Analytics SAS",
+        "broker": "Grace at Old Broad Street Risk",
+        "line_of_business": "cyber",
+        "territory": "Poland",
+        "currency": "USD",
+        "limit_requested": 5000000,
+        "deductible": 180000,
+        "annual_revenue": 50000000,
+        "inception_date": "07-Oct-27",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 740000,
+        "risk_factors": [
+          "no_mfa"
+        ]
+      },
+      "error": "1 validation error for Submission\ninception_date\n  Input should be a valid date or datetime, input is too short [type=date_from_datetime_parsing, input_value='07-Oct-27', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing"
+    }
+  ],
+  "label": "Llama 3B zero-shot"
+}

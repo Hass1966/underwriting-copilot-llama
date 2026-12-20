@@ -1,0 +1,215 @@
+{
+  "model": "mlx:mlx-community/Meta-Llama-3.1-8B-Instruct-4bit+adapters_llama8b",
+  "n": 100,
+  "json_valid": 1.0,
+  "schema_valid": 0.98,
+  "all_fields_exact": 0.76,
+  "field_accuracy": {
+    "insured_name": 1.0,
+    "broker": 1.0,
+    "line_of_business": 1.0,
+    "territory": 1.0,
+    "currency": 1.0,
+    "limit_requested": 1.0,
+    "deductible": 1.0,
+    "annual_revenue": 1.0,
+    "inception_date": 1.0,
+    "claims_last_5y": 1.0,
+    "claims_amount_last_5y": 0.99
+  },
+  "risk_factor_precision": 0.826,
+  "risk_factor_recall": 0.894,
+  "risk_factor_f1": 0.859,
+  "decision_accuracy_end_to_end": 0.89,
+  "decision_accuracy_ci95": [
+    0.814,
+    0.937
+  ],
+  "all_fields_exact_ci95": [
+    0.668,
+    0.833
+  ],
+  "decision_accuracy_by_tag": {},
+  "latency_mean_s": 3.05,
+  "latency_p95_s": 3.22,
+  "tokens_in_per_call": 415,
+  "tokens_out_per_call": 117,
+  "cost_usd_per_1k_calls": 0.0,
+  "test_set": "test_gold.jsonl",
+  "environment": {
+    "chip": "Apple M2 Max",
+    "ram": "64GB",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "sample_failures": [
+    {
+      "gold": {
+        "insured_name": "Oakridge Data Services LLP",
+        "broker": "Leadenhall Placement Co",
+        "line_of_business": "cyber",
+        "territory": "France",
+        "currency": "GBP",
+        "limit_requested": 2500000,
+        "deductible": 125000,
+        "annual_revenue": 266000000,
+        "inception_date": "2027-08-18",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": []
+      },
+      "pred": {
+        "insured_name": "Oakridge Data Services LLP",
+        "broker": "Leadenhall Placement Co",
+        "line_of_business": "cyber",
+        "territory": "France",
+        "currency": "GBP",
+        "limit_requested": 2500000,
+        "deductible": 125000,
+        "annual_revenue": 266000000,
+        "inception_date": "2027-08-18",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "no_mfa"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Thamesview Distribution plc",
+        "broker": "Minories Wholesale",
+        "line_of_business": "marine_cargo",
+        "territory": "Netherlands",
+        "currency": "USD",
+        "limit_requested": 17000000,
+        "deductible": 220000,
+        "annual_revenue": 212000000,
+        "inception_date": "2027-06-19",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": []
+      },
+      "pred": {
+        "insured_name": "Thamesview Distribution plc",
+        "broker": "Minories Wholesale",
+        "line_of_business": "marine_cargo",
+        "territory": "Netherlands",
+        "currency": "USD",
+        "limit_requested": 17000000,
+        "deductible": 220000,
+        "annual_revenue": 212000000,
+        "inception_date": "2027-06-19",
+        "claims_last_5y": 0,
+        "claims_amount_last_5y": 0,
+        "risk_factors": [
+          "red_sea_transit"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Granite Consulting Ltd",
+        "broker": "Monument Broking",
+        "line_of_business": "professional_indemnity",
+        "territory": "Netherlands",
+        "currency": "EUR",
+        "limit_requested": 13750000,
+        "deductible": 205000,
+        "annual_revenue": 266000000,
+        "inception_date": "2027-09-27",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 1150000,
+        "risk_factors": []
+      },
+      "pred": {
+        "insured_name": "Granite Consulting Ltd",
+        "broker": "Monument Broking",
+        "line_of_business": "professional_indemnity",
+        "territory": "Netherlands",
+        "currency": "EUR",
+        "limit_requested": 13750000,
+        "deductible": 205000,
+        "annual_revenue": 266000000,
+        "inception_date": "2027-09-27",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 1150000,
+        "risk_factors": [
+          "uk_clients_only"
+        ]
+      },
+      "error": "1 validation error for Submission\nrisk_factors\n  Value error, unknown risk factors ['uk_clients_only']; allowed: ['flood_zone', 'high_value_electronics', 'large_pii_volume', 'no_mfa', 'no_quality_management', 'prior_ransomware', 'prior_regulatory_action', 'red_sea_transit', 'sanctioned_destination', 'temperature_sensitive', 'timber_frame', 'unpatched_systems', 'unsprinklered', 'us_exposure', 'vacant_premises'] [type=value_error, input_value=['uk_clients_only'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+    },
+    {
+      "gold": {
+        "insured_name": "Westfield Warehousing Ltd",
+        "broker": "Aldgate Specialty Partners",
+        "line_of_business": "property",
+        "territory": "Netherlands",
+        "currency": "EUR",
+        "limit_requested": 27750000,
+        "deductible": 245000,
+        "annual_revenue": 64000000,
+        "inception_date": "2027-04-16",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 1170000,
+        "risk_factors": [
+          "flood_zone",
+          "timber_frame"
+        ]
+      },
+      "pred": {
+        "insured_name": "Westfield Warehousing Ltd",
+        "broker": "Aldgate Specialty Partners",
+        "line_of_business": "property",
+        "territory": "Netherlands",
+        "currency": "EUR",
+        "limit_requested": 27750000,
+        "deductible": 245000,
+        "annual_revenue": 64000000,
+        "inception_date": "2027-04-16",
+        "claims_last_5y": 3,
+        "claims_amount_last_5y": 1170000,
+        "risk_factors": [
+          "flood_zone"
+        ]
+      },
+      "error": null
+    },
+    {
+      "gold": {
+        "insured_name": "Corrigan Warehousing LLP",
+        "broker": "Cornhill Specialty",
+        "line_of_business": "property",
+        "territory": "Australia",
+        "currency": "EUR",
+        "limit_requested": 5500000,
+        "deductible": 35000,
+        "annual_revenue": 328000000,
+        "inception_date": "2027-11-09",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 565000,
+        "risk_factors": []
+      },
+      "pred": {
+        "insured_name": "Corrigan Warehousing LLP",
+        "broker": "Cornhill Specialty",
+        "line_of_business": "property",
+        "territory": "Australia",
+        "currency": "EUR",
+        "limit_requested": 5500000,
+        "deductible": 35000,
+        "annual_revenue": 328000000,
+        "inception_date": "2027-11-09",
+        "claims_last_5y": 2,
+        "claims_amount_last_5y": 565000,
+        "risk_factors": [
+          "vacant_premises"
+        ]
+      },
+      "error": null
+    }
+  ],
+  "label": "llama8b + LoRA"
+}

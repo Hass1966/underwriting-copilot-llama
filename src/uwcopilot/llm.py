@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from typing import Callable, Protocol
@@ -100,8 +101,12 @@ class AnthropicBackend:
         req = urllib.request.Request(self.URL, data=json.dumps(self.request_body(messages, max_tokens)).encode(), headers={
             "x-api-key": self.key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
         t0 = time.perf_counter()
-        with urllib.request.urlopen(req, timeout=120) as r:
-            out = json.loads(r.read())
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                out = json.loads(r.read())
+        except urllib.error.HTTPError as e:  # show the API's own explanation, not just the status code
+            detail = e.read().decode(errors="replace")
+            raise SystemExit(f"Anthropic API error {e.code}: {detail}") from None
         text = "".join(b.get("text", "") for b in out.get("content", []))
         u = out.get("usage", {})
         return Generation(text=text, seconds=time.perf_counter() - t0,

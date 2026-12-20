@@ -91,7 +91,9 @@ class AnthropicBackend:
 
     def request_body(self, messages: list[dict], max_tokens: int) -> dict:
         system = "\n".join(m["content"] for m in messages if m["role"] == "system")
-        body = {"model": self.model, "max_tokens": max_tokens, "temperature": 0,
+        # Newer Claude models reject `temperature`; they are not seeded like the local greedy runs,
+        # so API results can vary slightly between runs.
+        body = {"model": self.model, "max_tokens": max_tokens,
                 "messages": [m for m in messages if m["role"] != "system"]}
         if system:
             body["system"] = system

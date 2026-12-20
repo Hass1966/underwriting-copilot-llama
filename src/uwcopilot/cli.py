@@ -53,6 +53,7 @@ def main(argv: list[str] | None = None) -> None:
     e.add_argument("--name", required=True, help="results file name, e.g. base or lora")
     e.add_argument("--set", default="standard", choices=["standard", "hard"], help="which test set to score")
     e.add_argument("--label", default=None, help="column label for compare tables, e.g. 'Qwen 3B + LoRA'")
+    e.add_argument("--show-failures", type=int, default=0, help="print the raw model output of the first N failures")
 
     r = sub.add_parser("eval-retrieval", help="retrieval recall and MRR")
     r.add_argument("--embedder", default=config.EMBEDDER)
@@ -123,6 +124,8 @@ def main(argv: list[str] | None = None) -> None:
         if args.label:
             res["label"] = args.label
         print(json.dumps({k: v for k, v in res.items() if k not in ("sample_failures", "decision_accuracy_by_tag")}, indent=2))
+        for f in res["sample_failures"][: args.show_failures]:
+            print("\n--- failure ---\nerror:", f["error"], "\nraw output:\n", f.get("raw", ""))
         _save(f"extract_{args.name}", res)
 
     elif args.cmd == "eval-retrieval":

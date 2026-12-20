@@ -92,7 +92,7 @@ def eval_extraction(gold_path: Path, llm, limit: int | None = None, retry: bool 
         row_exact &= pf == gf
         exact += row_exact
         if not row_exact and len(failures) < 5:
-            failures.append({"gold": gold, "pred": pred, "error": r.error})
+            failures.append({"gold": gold, "pred": pred, "error": r.error, "raw": r.raw[:1500]})
     prec = tp / (tp + fp) if tp + fp else 0.0
     rec = tp / (tp + fn) if tp + fn else 0.0
     return {

@@ -110,19 +110,34 @@ def results_html() -> str:
     if not files:
         return "<p>No results yet. Run <code>make studio</code> or the eval targets, then reload.</p>"
     groups: dict[str, list[dict]] = {}
+    seen = set()
     for f in files:
+        if "debug" in f.name:
+            continue
         r = json.loads(f.read_text())
-        groups.setdefault(r.get("test_set", "test_gold.jsonl"), []).append(r)
+        key = (r["model"], r.get("test_set"))
+        if key in seen:  # the same model on the same test set, saved twice under different names
+            continue
+        seen.add(key)
+        if f.name.startswith("extract_lc"):
+            name = "Learning curve (Llama 3B, 3 epochs), hard held-out set"
+        elif "hard" in r.get("test_set", ""):
+            name = "Hard held-out set"
+        else:
+            name = "Standard test set"
+        groups.setdefault(name, []).append(r)
     css = ("<style>.rb{font:14px system-ui;margin:4px 0 22px}.rr{display:grid;grid-template-columns:200px 1fr 230px;"
            "gap:10px;align-items:center;margin:5px 0}.rt{background:#eef1f5;border-radius:4px;height:18px;position:relative}"
            ".rf{background:#257de0;height:18px;border-radius:4px}.rc{position:absolute;top:-3px;height:24px;"
            "border-left:2px solid #191919;border-right:2px solid #191919}.rv{font-variant-numeric:tabular-nums}"
            ".rtab td,.rtab th{padding:4px 18px 4px 0;text-align:left}</style>")
     out = [css]
-    for set_name, rs in groups.items():
-        title = "Hard held-out set" if "hard" in set_name else "Standard test set"
-        out.append(f"<h3>{title}: decision accuracy, with 95% range</h3><div class='rb'>")
-        for r in sorted(rs, key=lambda r: r["decision_accuracy_end_to_end"]):
+    rank = {"Hard held-out set": 0, "Standard test set": 2}
+    for set_name, rs in sorted(groups.items(), key=lambda g: rank.get(g[0], 1)):
+        out.append(f"<h3>{set_name}: decision accuracy, with 95% range</h3><div class='rb'>")
+        order = (lambda r: int(r.get("label", "0").split()[0])) if set_name.startswith("Learning") else (
+            lambda r: r["decision_accuracy_end_to_end"])
+        for r in sorted(rs, key=order):
             acc = r["decision_accuracy_end_to_end"]
             lo, hi = r.get("decision_accuracy_ci95", [acc, acc])
             label = r.get("label") or r["model"].split("/")[-1]
@@ -132,12 +147,13 @@ def results_html() -> str:
                        f"<div class='rc' style='left:{lo * 100:.1f}%;width:{(hi - lo) * 100:.1f}%'></div></div>"
                        f"<div class='rv'>{acc:.0%} (n={r['n']}){extra}</div></div>")
         out.append("</div>")
-    hard = [r for rs in groups.values() for r in rs if r.get("decision_accuracy_by_tag")]
+    hard = [r for r in groups.get("Hard held-out set", [])
+            if r.get("decision_accuracy_by_tag") and not r["model"].startswith("anthropic")]
     if hard:
         best = max(hard, key=lambda r: r["decision_accuracy_end_to_end"])
         rows = "".join(f"<tr><td>{t}</td><td>{v['accuracy']:.0%}</td><td>{v['n']}</td></tr>"
                        for t, v in best["decision_accuracy_by_tag"].items())
-        out.append(f"<h3>Where the best model still fails: {best.get('label') or best['model']}</h3>"
+        out.append(f"<h3>Where the best local model still fails: {best.get('label') or best['model']}</h3>"
                    f"<table class='rtab'><tr><th>difficulty</th><th>decision accuracy</th><th>emails</th></tr>{rows}</table>")
     return "".join(out)
 
